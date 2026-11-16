@@ -1,0 +1,54 @@
+{
+    "name": "homecar-server",
+    "version": "1.0.0",
+    "description": "Backend server for HomeCar project",
+    "main": "dist/index.js",
+    "type": "module",
+    "scripts": {
+        "build": "tsc",
+        "start": "node dist/index.js",
+        "dev": "tsx watch src/index.ts"
+    },
+    "prisma": {
+        "seed": "tsx prisma/seed.ts"
+    },
+    "dependencies": {
+        "@better-auth/expo": "^1.6.8",
+        "@better-auth/prisma-adapter": "^1.5.5",
+        "@getbrevo/brevo": "^4.0.1",
+        "@neondatabase/serverless": "^0.10.4",
+        "@prisma/adapter-neon": "^6.16.2",
+        "@prisma/client": "^6.16.2",
+        "@types/multer": "^2.0.0",
+        "axios": "^1.6.7",
+        "bcryptjs": "^3.0.3",
+        "better-auth": "^1.6.8",
+        "cloudinary": "^1.41.3",
+        "cors": "^2.8.6",
+        "date-fns": "^4.1.0",
+        "dotenv": "^16.4.5",
+        "express": "^4.22.1",
+        "fontkit": "^2.0.4",
+        "jsonwebtoken": "^9.0.3",
+        "morgan": "^1.10.0",
+        "multer": "^2.0.2",
+        "multer-storage-cloudinary": "^4.0.0",
+        "node-cron": "^4.2.1",
+        "pdf-lib": "^1.17.1",
+        "socket.io": "^4.8.3",
+        "ws": "^8.20.0"
+    },
+    "devDependencies": {
+        "@types/bcryptjs": "^2.4.6",
+        "@types/cors": "^2.8.17",
+        "@types/express": "^4.17.21",
+        "@types/jsonwebtoken": "^9.0.10",
+        "@types/morgan": "^1.9.9",
+        "@types/node": "^20.11.19",
+        "@types/node-cron": "^3.0.11",
+        "@types/ws": "^8.18.1",
+        "prisma": "^6.16.2",
+        "tsx": "^4.21.0",
+        "typescript": "^5.3.3"
+    }
+}
