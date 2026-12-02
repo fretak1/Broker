@@ -64,20 +64,20 @@ export default function ReceiptDetail({ id, role }: ReceiptDetailProps) {
 
     const handleDownload = async () => {
         if (!receiptRef.current) return;
-        
+
         setIsDownloading(true);
         try {
             // Import html2pdf dynamically to avoid SSR issues
             const html2pdf = (await import('html2pdf.js')).default;
-            
+
             const element = receiptRef.current;
             const opt = {
                 margin: 0,
                 filename: `Receipt-${transaction.chapaReference || transaction.id}.pdf`,
                 image: { type: 'jpeg' as const, quality: 0.98 },
-                html2canvas: { 
-                    scale: 2, 
-                    useCORS: true, 
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
                     letterRendering: true,
                     scrollX: 0,
                     scrollY: 0,
@@ -153,13 +153,13 @@ export default function ReceiptDetail({ id, role }: ReceiptDetailProps) {
                             <div className="space-y-4 flex flex-col items-center md:items-start">
                                 <div className="flex items-center gap-4">
                                     <div className="w-14 h-14 md:w-16 md:h-16">
-                                        <img src="/e.png" alt="HomeCar Logo" className="w-full h-full object-contain" />
+                                        <img src="/e.png" alt="DelalaNetwork Logo" className="w-full h-full object-contain" />
                                     </div>
                                 </div>
                                 <div className="text-xs md:text-sm text-muted-foreground font-medium space-y-1">
-                                    <p className="font-bold text-foreground">HomeCar Property Solutions Ltd.</p>
+                                    <p className="font-bold text-foreground">DelalaNetwork Property Solutions Ltd.</p>
                                     <p>Addis Ababa, Ethiopia</p>
-                                    <p className="text-[rgba(107,114,128,0.7)]">homecarsupport@gmail.com</p>
+                                    <p className="text-[rgba(107,114,128,0.7)]">delalanetworksupport@gmail.com</p>
                                 </div>
                             </div>
                             <div className="md:text-right space-y-3 w-full md:w-auto">
@@ -259,7 +259,7 @@ export default function ReceiptDetail({ id, role }: ReceiptDetailProps) {
                         {/* Footer */}
                         <div className="pt-8 border-t border-border text-center">
                             <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                                &copy; {new Date().getFullYear()} HomeCar Property Solutions
+                                &copy; {new Date().getFullYear()} DelalaNetwork Property Solutions
                             </div>
                         </div>
                     </CardContent>

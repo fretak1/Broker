@@ -7,8 +7,8 @@ declare global {
   }
 }
 
-const MAPBOX_SCRIPT_ID = 'homecar-mapbox-script';
-const MAPBOX_STYLE_ID = 'homecar-mapbox-style';
+const MAPBOX_SCRIPT_ID = 'delalanetwork-mapbox-script';
+const MAPBOX_STYLE_ID = 'delalanetwork-mapbox-style';
 const MAPBOX_SCRIPT_SRC = 'https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.js';
 const MAPBOX_STYLE_SRC = 'https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.css';
 const MAPBOX_TOKEN =

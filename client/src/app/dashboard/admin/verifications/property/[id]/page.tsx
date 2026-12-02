@@ -44,7 +44,7 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
 
     const searchParams = useSearchParams();
     const logId = searchParams.get('logId');
-    
+
     const [isLoading, setIsLoading] = useState(true);
     const [pdfFile, setPdfFile] = useState<any>(null);
     const [isDocLoading, setIsDocLoading] = useState(false);
@@ -62,13 +62,13 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                     setIsHistoryMode(true);
                     const logRes = await api.get(`/api/admin/verification-log/${logId}`);
                     const logData = logRes.data;
-                    
+
                     // Fetch the actual property as a baseline to fill in the UI gaps (location, price, etc.)
                     let baselineProp = {};
                     try {
                         const propRes = await api.get(`/api/properties/${logData.entityId}`);
                         baselineProp = propRes.data;
-                    } catch (e) {}
+                    } catch (e) { }
 
                     // If email is missing (old record), fetch current owner email as fallback
                     let fallbackEmail = logData.entityEmail;
@@ -121,18 +121,18 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
         const fetchSecurePdf = async () => {
             const sortedDocs = [...(property?.ownershipDocuments || [])]
                 .sort((a, b) => new Date(b.uploadedAt || 0).getTime() - new Date(a.uploadedAt || 0).getTime());
-            
+
             const latestDoc = sortedDocs[0];
             const docId = latestDoc?.id;
-            
+
             if (!docId) return;
-            
+
             setIsDocLoading(true);
             try {
                 const fetchUrl = logId
                     ? `/api/admin/verification-log/${logId}/view`
                     : `/api/properties/document/${docId}/view`;
-                
+
                 const response = await api.get(fetchUrl);
                 if (response.data?.dataUri) {
                     setPdfFile(response.data.dataUri);
@@ -169,7 +169,7 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
 
     const handleReject = async () => {
         if (!property) return;
-        
+
         if (!showRejectionInput) {
             setShowRejectionInput(true);
             return;
@@ -221,7 +221,7 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
 
     return (
         <div className="min-h-screen bg-gray-50/50 pb-8">
-            
+
 
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -232,7 +232,7 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Property Details</CardTitle>
                             </CardHeader>
                             <CardContent className="pt-6 space-y-4">
-                               
+
 
                                 <div className="space-y-3 pt-4 border-t">
                                     <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
@@ -386,7 +386,7 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                                         {showRejectionInput && (
                                             <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
                                                 <label className="text-xs font-bold uppercase text-red-600">Rejection Cause</label>
-                                                <Textarea 
+                                                <Textarea
                                                     placeholder="Specify why this property is being rejected..."
                                                     className="min-h-[100px] text-sm border-red-100 focus-visible:ring-red-200"
                                                     value={rejectionReason}
@@ -406,11 +406,10 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                                             </Button>
                                             <Button
                                                 variant="outline"
-                                                className={`w-full h-12 font-medium transition-all ${
-                                                    showRejectionInput 
-                                                    ? 'bg-red-600 text-white hover:bg-red-700 border-red-600' 
+                                                className={`w-full h-12 font-medium transition-all ${showRejectionInput
+                                                    ? 'bg-red-600 text-white hover:bg-red-700 border-red-600'
                                                     : 'border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700'
-                                                }`}
+                                                    }`}
                                                 onClick={handleReject}
                                                 disabled={isLoading || property.isVerified || (!!property.rejectionReason && !showRejectionInput)}
                                             >
@@ -418,8 +417,8 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                                                 {showRejectionInput ? 'Confirm Rejection' : 'Reject Application'}
                                             </Button>
                                             {showRejectionInput && (
-                                                <Button 
-                                                    variant="ghost" 
+                                                <Button
+                                                    variant="ghost"
                                                     className="w-full text-xs text-muted-foreground hover:text-slate-900"
                                                     onClick={() => setShowRejectionInput(false)}
                                                 >
@@ -527,10 +526,10 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                                             const isAbsolute = docUrl.startsWith('http');
                                             const fullUrl = isAbsolute ? docUrl : `http://localhost:5000/${docUrl}`;
                                             const isImage = docUrl.match(/\.(jpg|jpeg|png|webp|gif)$/i);
-                                            const isPdf = docUrl.toLowerCase().endsWith('.pdf') || 
-                                                          docUrl.includes('ownershipDocument') || 
-                                                          property.ownershipDocuments[0].type === 'OWNERSHIP_PROOF' ||
-                                                          property.ownershipDocuments[0].type === 'AGENT_LICENSE';
+                                            const isPdf = docUrl.toLowerCase().endsWith('.pdf') ||
+                                                docUrl.includes('ownershipDocument') ||
+                                                property.ownershipDocuments[0].type === 'OWNERSHIP_PROOF' ||
+                                                property.ownershipDocuments[0].type === 'AGENT_LICENSE';
 
                                             if (isImage) {
                                                 return (
@@ -572,8 +571,8 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                                                                     >
                                                                         {Array.from(new Array(numPages), (_: any, index: number) => (
                                                                             <div key={`page_${index + 1}`} className="mb-6 bg-white shadow-2xl rounded-sm overflow-hidden border border-slate-200">
-                                                                                <Page 
-                                                                                    pageNumber={index + 1} 
+                                                                                <Page
+                                                                                    pageNumber={index + 1}
                                                                                     width={700}
                                                                                     renderTextLayer={false}
                                                                                     renderAnnotationLayer={false}
@@ -587,15 +586,15 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                                                                 {/* Floating Actions */}
                                                                 <div className="sticky bottom-4 left-0 right-0 flex justify-center pointer-events-none">
                                                                     <div className="bg-white/90 backdrop-blur-md border shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 pointer-events-auto border-[#005a41]/20">
-                                                                       
+
                                                                         <p className="text-xs font-bold text-slate-500">
                                                                             Page <span className="text-slate-900">{numPages ? `1 of ${numPages}` : '--'}</span>
                                                                         </p>
-                                                                        <Button 
-                                                                            variant="ghost" 
+                                                                        <Button
+                                                                            variant="ghost"
                                                                             title="Full Screen Review"
-                                                                            size="sm" 
-                                                                            className="h-8 w-8 p-0 hover:bg-slate-100" 
+                                                                            size="sm"
+                                                                            className="h-8 w-8 p-0 hover:bg-slate-100"
                                                                             onClick={() => {
                                                                                 const docUrl = (property?.ownershipDocuments?.[0]?.url || '').trim();
                                                                                 if (!docUrl) return;
@@ -609,22 +608,22 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
 
                                                                         <div className="w-px h-6 bg-slate-200 mx-1"></div>
 
-                                                                        <Button 
-                                                                            variant="ghost" 
+                                                                        <Button
+                                                                            variant="ghost"
                                                                             title="Download Secure Copy"
-                                                                            size="sm" 
-                                                                            className="h-8 px-3 hover:bg-slate-100 flex items-center gap-1.5" 
+                                                                            size="sm"
+                                                                            className="h-8 px-3 hover:bg-slate-100 flex items-center gap-1.5"
                                                                             onClick={() => {
                                                                                 if (!pdfFile) return;
-                                                                                
+
                                                                                 // Download the Base64 stream directly from memory
                                                                                 const link = document.createElement('a');
                                                                                 link.href = pdfFile;
-                                                                                link.download = `HomeCar_Verification_${property?.id}.pdf`;
+                                                                                link.download = `DelalaNetwork_Verification_${property?.id}.pdf`;
                                                                                 document.body.appendChild(link);
                                                                                 link.click();
                                                                                 document.body.removeChild(link);
-                                                                                
+
                                                                                 toast.success("Document downloaded securely.");
                                                                             }}
                                                                         >
@@ -644,7 +643,7 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                                                                 <Button variant="outline" onClick={() => window.location.reload()}>Refresh Page</Button>
                                                             </div>
                                                         )}
-                                                        
+
                                                         {/* Info footer */}
                                                         <div className="bg-slate-50 border rounded-xl p-4 flex items-center justify-between">
                                                             <div className="flex items-center gap-3">
@@ -653,7 +652,7 @@ export default function PropertyVerificationPage({ params }: { params: Promise<{
                                                                 </div>
                                                                 <span className="text-xs font-bold text-slate-600">Verification Document</span>
                                                             </div>
-                                                           
+
                                                         </div>
                                                     </div>
                                                 );

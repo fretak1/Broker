@@ -53,7 +53,7 @@ export default function LoginScreen() {
             />
           </View>
           <Text className="text-3xl font-extrabold text-foreground text-center">Welcome Back</Text>
-          <Text className="text-muted-foreground text-center mt-2 font-medium">Sign in to your HomeCar account</Text>
+          <Text className="text-muted-foreground text-center mt-2 font-medium">Sign in to your DelalaNetwork account</Text>
         </View>
 
         <View className="space-y-6">
@@ -122,7 +122,7 @@ export default function LoginScreen() {
               try {
                 await authClient.signIn.social({
                   provider: 'google',
-                  callbackURL: Linking.createURL('/'), // Dynamically handles exp:// in dev and homecar:// in prod
+                  callbackURL: Linking.createURL('/'), // Dynamically handles exp:// in dev and delalanetwork:// in prod
                 });
                 
                 // Fetch the user session to update the store

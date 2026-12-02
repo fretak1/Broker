@@ -15,7 +15,7 @@ export const authClient = createAuthClient({
   baseURL: getBaseUrl(),
   plugins: [
     expoClient({
-      scheme: "homecar", // this should match the scheme in app.json
+      scheme: "delalanetwork", // this should match the scheme in app.json
       storage: SecureStore,
     }),
     emailOTPClient(),

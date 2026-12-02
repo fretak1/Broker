@@ -253,7 +253,7 @@ export default function LeaseScreen() {
   const counterpartyName = normalizedRole === 'CUSTOMER' ? ownerName : tenantName;
   const counterpartyId = normalizedRole === 'CUSTOMER' ? ownerId : tenantId;
   const counterpartyRoleLabel = normalizedRole === 'CUSTOMER' ? 'Property Manager' : 'Active Tenant';
-  const counterpartyTypeLabel = normalizedRole === 'CUSTOMER' ? 'Certified Property Owner' : 'Verified HomeCar Tenant';
+  const counterpartyTypeLabel = normalizedRole === 'CUSTOMER' ? 'Certified Property Owner' : 'Verified DelalaNetwork Tenant';
 
   const leaseImage = useMemo(() => getListingMainImage(property), [property]);
   const locationLabel = useMemo(() => getPropertyLocation(property), [property]);
@@ -371,9 +371,9 @@ export default function LeaseScreen() {
       const baseUrl = getApiBaseUrl();
       const amount = Number(
         activeLease?.recurringAmount ||
-          activeLease?.totalPrice ||
-          activeLease?.property?.price ||
-          0,
+        activeLease?.totalPrice ||
+        activeLease?.property?.price ||
+        0,
       );
       const monthLabel = format(monthDate, 'MMM-yyyy');
       const txRef = `RENT-${String(activeLease.id).slice(0, 5)}-${monthLabel}-${Date.now()}`;
@@ -413,9 +413,9 @@ export default function LeaseScreen() {
       Alert.alert(
         'Payment failed',
         paymentError?.response?.data?.error ||
-          paymentError?.response?.data?.details?.message ||
-          paymentError?.message ||
-          'Unable to initialize payment right now.',
+        paymentError?.response?.data?.details?.message ||
+        paymentError?.message ||
+        'Unable to initialize payment right now.',
       );
     } finally {
       setIsSubmittingPayment(false);
@@ -503,7 +503,7 @@ export default function LeaseScreen() {
                 <Text className="text-[22px] leading-7 font-black text-foreground">
                   Lease Details
                 </Text>
-               
+
               </View>
             </View>
 
@@ -513,7 +513,7 @@ export default function LeaseScreen() {
           {(leaseStatus === 'ACTIVE' ||
             (leaseStatus === 'CANCELLATION_PENDING' &&
               ((normalizedRole === 'CUSTOMER' && !lease.customerCancelled) ||
-               (normalizedRole !== 'CUSTOMER' && !lease.ownerCancelled)))) ? null : null}
+                (normalizedRole !== 'CUSTOMER' && !lease.ownerCancelled)))) ? null : null}
         </View>
 
         <View className="px-4 pt-5" style={{ gap: 18 }}>
@@ -564,9 +564,9 @@ export default function LeaseScreen() {
                     <DetailMeta label="Active Tenant" value={tenantName} />
                   </>
                 ) : (
-                  <DetailMeta 
-                    label={normalizedRole === 'CUSTOMER' ? 'Owner' : 'Tenant'} 
-                    value={counterpartyName} 
+                  <DetailMeta
+                    label={normalizedRole === 'CUSTOMER' ? 'Owner' : 'Tenant'}
+                    value={counterpartyName}
                   />
                 )}
                 <DetailMeta label="Agreement Status" value={humanize(lease.status)} />
@@ -679,17 +679,16 @@ export default function LeaseScreen() {
                   const statusLabel = period.isPaid
                     ? 'RECEIVED'
                     : period.isPast
-                    ? 'OVERDUE'
-                    : period.isCurrent
-                    ? 'UPCOMING'
-                    : 'PENDING';
+                      ? 'OVERDUE'
+                      : period.isCurrent
+                        ? 'UPCOMING'
+                        : 'PENDING';
 
                   return (
                     <View
                       key={period.key}
-                      className={`border rounded-xl px-4 py-4 ${
-                        period.isCurrent ? 'bg-primary/5 border-primary/20' : 'bg-[#F8FAFC] border-border'
-                      }`}
+                      className={`border rounded-xl px-4 py-4 ${period.isCurrent ? 'bg-primary/5 border-primary/20' : 'bg-[#F8FAFC] border-border'
+                        }`}
                     >
                       <View className="flex-row items-start justify-between">
                         <View className="flex-1 pr-3">
@@ -752,7 +751,7 @@ export default function LeaseScreen() {
               <View className="px-5 py-4">
                 <Text className="text-[10px] uppercase font-black tracking-[1px] text-muted-foreground mb-1">Tenant</Text>
                 <Text className="text-foreground font-black text-base">{tenantName}</Text>
-                <Text className="text-muted-foreground text-xs mt-0.5">Verified HomeCar Tenant</Text>
+                <Text className="text-muted-foreground text-xs mt-0.5">Verified DelalaNetwork Tenant</Text>
               </View>
             </View>
           ) : (
@@ -877,7 +876,7 @@ function ParticipantCard({
           <View className="ml-4 flex-1">
             <Text className="text-[18px] font-black text-foreground">{name}</Text>
             <Text className="text-muted-foreground text-[12px] mt-0.5">{type}</Text>
-            
+
           </View>
         </View>
 

@@ -7,15 +7,15 @@ interface LogoProps {
     priority?: boolean;
 }
 
-export const Logo = ({ 
-    className = "h-10 w-auto", 
-    priority = false 
+export const Logo = ({
+    className = "h-10 w-auto",
+    priority = false
 }: LogoProps) => {
     return (
         <div className={`relative ${className}`}>
             <Image
                 src="/e.png"
-                alt="HomeCar Logo"
+                alt="DelalaNetwork Logo"
                 width={500}
                 height={200}
                 className="w-full h-full object-contain"

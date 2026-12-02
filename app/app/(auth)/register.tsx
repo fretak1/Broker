@@ -103,7 +103,7 @@ export default function RegisterScreen() {
             />
           </View>
           <Text className="text-3xl font-extrabold text-foreground text-center">Create Account</Text>
-          <Text className="text-muted-foreground text-center mt-2">Join our HomeCar community</Text>
+          <Text className="text-muted-foreground text-center mt-2">Join our DelalaNetwork community</Text>
         </View>
 
         <View className="space-y-4">
@@ -230,7 +230,7 @@ export default function RegisterScreen() {
               try {
                 await authClient.signIn.social({
                   provider: 'google',
-                  callbackURL: Linking.createURL('/'), // Dynamically handles exp:// in dev and homecar:// in prod
+                  callbackURL: Linking.createURL('/'), // Dynamically handles exp:// in dev and delalanetwork:// in prod
                 });
                 
                 // Fetch the user session to update the store

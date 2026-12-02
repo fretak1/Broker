@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Eye, EyeOff, Sparkles, CheckCircle2, Check, X } from 'lucide-react';
+import { Eye, EyeOff, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,7 +14,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { ImageWithFallback } from '@/components/imageFallback/ImageWithFallback';
 import { Logo } from '@/components/common/Logo';
 import { SocialButtons } from '@/components/auth/SocialButtons';
 
@@ -76,9 +75,10 @@ export default function SignUpPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20 flex items-center justify-center p-4 overflow-x-hidden"
-        >            <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 items-stretch">
-                {/* Left Side - Sign Up Form Card */}
-                <div className="bg-card rounded-3xl shadow-2xl border border-border flex flex-col justify-center p-6 lg:p-8 space-y-4 order-2 lg:order-1">
+        >
+            <div className="w-full max-w-lg">
+                {/* Sign Up Form Card */}
+                <div className="bg-card rounded-3xl shadow-2xl border border-border flex flex-col justify-center p-6 sm:p-8 space-y-4">
                     {/* Logo and Title */}
                     <div className="text-center space-y-2">
                         <div className="flex items-center justify-center mb-6">
@@ -228,36 +228,6 @@ export default function SignUpPage() {
                         <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">
                             {t('auth.signup.alreadyMember')} <Link href="/login" className="text-primary hover:text-primary/80 transition-colors ml-1">{t('auth.signup.logIn')}</Link>
                         </p>
-                    </div>
-                </div>
-
-                {/* Right Side - Image & Features Card */}
-                <div className="hidden lg:block relative min-h-[380px] rounded-3xl overflow-hidden shadow-2xl border border-border order-1 lg:order-2">
-                    <ImageWithFallback
-                        src="https://images.unsplash.com/photo-1609465397944-be1ce3ebda61?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBjYXIlMjBpbnRlcmlvciUyMGRhc2hib2FyZHxlbnwxfHx8fDE3NzAwMDI0NDd8MA&ixlib=rb-4.1.0&q=80&w=1080"
-                        alt="Luxury Experience"
-                        className="absolute inset-0 w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/60 to-transparent flex items-end p-10">
-                        <div className="text-white space-y-4">
-                            <div className="flex items-center space-x-2">
-                                <Sparkles className="w-6 h-6 text-accent" />
-                                <span className="text-[10px] font-bold bg-accent/90 text-accent-foreground px-3 py-1 rounded-full uppercase tracking-wider">
-                                    {t('auth.signup.badge')}
-                                </span>
-                            </div>
-                            <h2 className="text-2xl font-bold leading-tight">{t('auth.signup.heroTitle')}</h2>
-                            <div className="space-y-2">
-                                <div className="flex items-center space-x-2 group">
-                                    <CheckCircle2 className="w-4 h-4 text-accent" />
-                                    <p className="text-xs font-semibold text-white/90">{t('auth.signup.smartRecommendations')}</p>
-                                </div>
-                                <div className="flex items-center space-x-2 group">
-                                    <CheckCircle2 className="w-4 h-4 text-accent" />
-                                    <p className="text-xs font-semibold text-white/90">{t('auth.signup.verifiedListings')}</p>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>

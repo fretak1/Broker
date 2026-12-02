@@ -23,8 +23,8 @@ const DEFAULT_LOCATION: MapPickerLocation = {
   lng: 38.74,
 };
 
-const MAPBOX_SCRIPT_ID = 'homecar-mapbox-picker-script';
-const MAPBOX_STYLE_ID = 'homecar-mapbox-picker-style';
+const MAPBOX_SCRIPT_ID = 'delalanetwork-mapbox-picker-script';
+const MAPBOX_STYLE_ID = 'delalanetwork-mapbox-picker-style';
 const MAPBOX_SCRIPT_SRC = 'https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.js';
 const MAPBOX_STYLE_SRC = 'https://api.mapbox.com/mapbox-gl-js/v3.12.0/mapbox-gl.css';
 const MAPBOX_TOKEN =
@@ -86,8 +86,8 @@ export default function MapPicker({
   const safeInitialLocation = useMemo(
     () =>
       initialLocation &&
-      Number.isFinite(initialLocation.lat) &&
-      Number.isFinite(initialLocation.lng)
+        Number.isFinite(initialLocation.lat) &&
+        Number.isFinite(initialLocation.lng)
         ? initialLocation
         : DEFAULT_LOCATION,
     [initialLocation?.lat, initialLocation?.lng],

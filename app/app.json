@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "app",
-    "slug": "app",
+    "name": "DelalaNetwork",
+    "slug": "delalanetwork",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "homecar",
+    "scheme": "delalanetwork",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {

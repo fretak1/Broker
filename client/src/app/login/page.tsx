@@ -3,11 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ImageWithFallback } from '@/components/imageFallback/ImageWithFallback';
 import { Logo } from '@/components/common/Logo';
 import { SocialButtons } from '@/components/auth/SocialButtons';
 
@@ -30,7 +29,7 @@ export default function LoginPage() {
         try {
             await login(email, password);
             toast.success(t('auth.login.success'));
-            
+
             // Get the user from store after login
             const user = useUserStore.getState().currentUser;
             if (user?.role === 'CUSTOMER') {
@@ -59,30 +58,10 @@ export default function LoginPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20 flex items-center justify-center p-4 overflow-x-hidden"
-        >            <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-                {/* Left Side - Image & Branding Card */}
-                <div className="hidden lg:block relative min-h-[400px] rounded-3xl overflow-hidden shadow-2xl border border-border">
-                    <ImageWithFallback
-                        src="https://images.unsplash.com/photo-1627141440602-e9c1e5fd2fbf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjByZWFsJTIwZXN0YXRlJTIwaG9tZSUyMGFyY2hpdGVjdHVyZXxlbnwxfHx8fDE3NzAwNTI4NjV8MA&ixlib=rb-4.1.0&q=80&w=1080"
-                        alt="Modern Real Estate"
-                        className="absolute inset-0 w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/50 to-transparent flex items-end p-10">
-                        <div className="text-white space-y-3">
-                            <div className="flex items-center space-x-2">
-                                <Sparkles className="w-6 h-6 text-accent" />
-                                <span className="text-[10px] font-bold bg-accent/90 text-accent-foreground px-3 py-1 rounded-full uppercase tracking-wider">
-                                    {t('auth.login.badge')}
-                                </span>
-                            </div>
-                            <h2 className="text-3xl font-bold leading-tight">{t('auth.login.heroTitle')}</h2>
-                            <p className="text-sm text-white/90 max-w-xs">{t('auth.login.heroSubtitle')}</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Right Side - Login Form Card */}
-                <div className="bg-card rounded-3xl shadow-2xl border border-border flex flex-col justify-center p-6 lg:p-10 space-y-5">
+        >
+            <div className="w-full max-w-md">
+                {/* Login Form Card */}
+                <div className="bg-card rounded-3xl shadow-2xl border border-border flex flex-col justify-center p-6 sm:p-10 space-y-5">
                     {/* Logo and Title */}
                     <div className="text-center space-y-3">
 

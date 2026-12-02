@@ -217,7 +217,7 @@ export default function OwnerDashboardPage() {
                                 <span>{t('customerDashboard.profileCompleteness' as any) || "Complete Your Profile!"} ({completenessScore}%)</span>
                             </h3>
                             <p className="text-amber-700/80 text-sm font-medium">
-                                {t('customerDashboard.profileCompletenessDescOwner' as any) || "Stand out in the HomeCar marketplace by completing your profile. Missing: "}
+                                {t('customerDashboard.profileCompletenessDescOwner' as any) || "Stand out in the DelalaNetwork marketplace by completing your profile. Missing: "}
                                 <span className="font-black text-amber-800">{missingFields.join(', ')}</span>
                             </p>
                         </div>

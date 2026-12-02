@@ -50,7 +50,7 @@ import {
     StatCardsSkeleton,
     PropertyGridSkeleton,
     ListItemSkeleton,
-    LeaseCardSkeleton 
+    LeaseCardSkeleton
 } from '@/components/ui/dashboard-skeletons';
 
 export default function AgentDashboardPage() {
@@ -72,35 +72,35 @@ export default function AgentDashboardPage() {
     // Calculate profile completeness score
     const getProfileCompleteness = () => {
         if (!currentUser) return { score: 0, missingFields: [] };
-        
+
         let score = 0;
         const missingFields = [];
-        
+
         // 1. Name & Email are mandatory and filled during registration (+20% each)
         score += 20; // Name
         score += 20; // Email
-        
+
         // 2. Profile Picture (+20%)
         if (currentUser.profileImage) {
             score += 20;
         } else {
             missingFields.push('Profile Picture');
         }
-        
+
         // 3. Phone (+20%)
         if (currentUser.phoneNumber) {
             score += 20;
         } else {
             missingFields.push('Phone Number');
         }
-        
+
         // 4. Bio (+20%)
         if (currentUser.aboutMe) {
             score += 20;
         } else {
             missingFields.push('About Me (Bio)');
         }
-        
+
         return { score, missingFields };
     };
 
@@ -123,7 +123,7 @@ export default function AgentDashboardPage() {
         }
     }, [hasStartedInitialLoad, isLoading]);
 
-    
+
 
     const agentTabs = [
         { value: 'properties', label: t('agentDashboard.tabs.properties') },
@@ -169,11 +169,11 @@ export default function AgentDashboardPage() {
                                 <span>{t('customerDashboard.profileCompleteness' as any) || "Complete Your Profile!"} ({completenessScore}%)</span>
                             </h3>
                             <p className="text-amber-700/80 text-sm font-medium">
-                                {t('customerDashboard.profileCompletenessDescAgent' as any) || "Stand out in the HomeCar marketplace by completing your profile. Missing: "}
+                                {t('customerDashboard.profileCompletenessDescAgent' as any) || "Stand out in the DelalaNetwork marketplace by completing your profile. Missing: "}
                                 <span className="font-black text-amber-800">{missingFields.join(', ')}</span>
                             </p>
                         </div>
-                        <Button 
+                        <Button
                             className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md shadow-amber-600/10 hover:shadow-lg hover:shadow-amber-600/20 active:scale-95 transition-all shrink-0 uppercase tracking-wider text-xs"
                             onClick={() => router.push('/profile')}
                         >
@@ -186,8 +186,8 @@ export default function AgentDashboardPage() {
                 {currentUser && !currentUser.verified && (
                     <Card className={cn(
                         "mb-8 border shadow-sm overflow-hidden",
-                        (currentUser.verificationPhoto && !currentUser.rejectionReason) 
-                            ? "border-amber-200 bg-amber-50/50" 
+                        (currentUser.verificationPhoto && !currentUser.rejectionReason)
+                            ? "border-amber-200 bg-amber-50/50"
                             : "border-rose-200 bg-rose-50/50"
                     )}>
                         <CardContent className="p-0">
@@ -198,7 +198,7 @@ export default function AgentDashboardPage() {
                                         ? "bg-amber-100 text-amber-600"
                                         : "bg-rose-100 text-rose-600"
                                 )}>
-                                    {(currentUser.verificationPhoto && !currentUser.rejectionReason) 
+                                    {(currentUser.verificationPhoto && !currentUser.rejectionReason)
                                         ? <Clock className="h-8 w-8 animate-pulse" />
                                         : <AlertCircle className="h-8 w-8" />
                                     }
@@ -249,15 +249,15 @@ export default function AgentDashboardPage() {
                         </CardContent>
                     </Card>
                 )}
-                
+
                 {/* Property Verification Banners for Agents */}
                 {properties.some(p => !p.isVerified) && (
                     <div className="space-y-4 mb-8">
                         {(properties as any[]).filter((p: any) => !p.isVerified).map((property: any) => (
                             <Card key={`alert-${property.id}`} className={cn(
                                 "border shadow-sm overflow-hidden",
-                                property.rejectionReason 
-                                    ? "border-rose-200 bg-rose-50/50" 
+                                property.rejectionReason
+                                    ? "border-rose-200 bg-rose-50/50"
                                     : "border-amber-200 bg-amber-50/50"
                             )}>
                                 <CardContent className="p-0">
@@ -280,9 +280,9 @@ export default function AgentDashboardPage() {
                                                 property.rejectionReason ? "text-rose-800/80" : "text-amber-800/80"
                                             )}>
                                                 <span className="font-bold underline">{property.title}</span>: {
-                                                    property.rejectionReason 
-                                                    ? `Rejected due to: ${property.rejectionReason}`
-                                                    : 'Our administrators are currently reviewing the property documents. This usually takes 24-48 hours.'
+                                                    property.rejectionReason
+                                                        ? `Rejected due to: ${property.rejectionReason}`
+                                                        : 'Our administrators are currently reviewing the property documents. This usually takes 24-48 hours.'
                                                 }
                                             </p>
                                         </div>
@@ -430,7 +430,7 @@ export default function AgentDashboardPage() {
                                                                 <Badge className={cn(
                                                                     "text-[10px] font-black uppercase tracking-[0.15em] px-3 py-1.5 border-none shadow-sm h-fit",
                                                                     app.status === 'accepted' ? "bg-green-100 text-green-700" :
-                                                                    app.status === 'rejected' ? "bg-rose-100 text-rose-700" : "bg-blue-100 text-blue-700"
+                                                                        app.status === 'rejected' ? "bg-rose-100 text-rose-700" : "bg-blue-100 text-blue-700"
                                                                 )}>
                                                                     {t(`common.${app.status.toLowerCase()}` as any) || app.status}
                                                                 </Badge>
@@ -624,23 +624,23 @@ export default function AgentDashboardPage() {
                                                         </div>
 
                                                         <div className="flex flex-row items-center gap-4">
-                                                                <Link href={`/dashboard/agent/lease/${lease.id}`}>
-                                                                    <Button variant="outline" size="sm" className="h-10 px-4 rounded-lg text-xs font-bold border-border/60 hover:bg-muted transition-all">
-                                                                        {t('common.viewDetail')}
+                                                            <Link href={`/dashboard/agent/lease/${lease.id}`}>
+                                                                <Button variant="outline" size="sm" className="h-10 px-4 rounded-lg text-xs font-bold border-border/60 hover:bg-muted transition-all">
+                                                                    {t('common.viewDetail')}
+                                                                </Button>
+                                                            </Link>
+                                                            {lease.status === 'PENDING' && (
+                                                                <Link href={`/dashboard/agent/lease/${lease.id}/edit`}>
+                                                                    <Button variant="outline" size="sm" className="h-10 px-4 rounded-lg text-xs font-bold border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100 transition-all shadow-sm">
+                                                                        <Edit className="h-3.5 w-3.5 mr-2" />
+                                                                        {t('common.edit')}
                                                                     </Button>
                                                                 </Link>
-                                                                {lease.status === 'PENDING' && (
-                                                                    <Link href={`/dashboard/agent/lease/${lease.id}/edit`}>
-                                                                        <Button variant="outline" size="sm" className="h-10 px-4 rounded-lg text-xs font-bold border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100 transition-all shadow-sm">
-                                                                            <Edit className="h-3.5 w-3.5 mr-2" />
-                                                                            {t('common.edit')}
-                                                                        </Button>
-                                                                    </Link>
-                                                                )}
+                                                            )}
                                                             <Badge className={cn(
                                                                 "px-3 py-1 border-none text-[10px] font-black uppercase tracking-widest rounded-lg",
                                                                 lease.status === 'ACTIVE' ? 'bg-[#005a41] text-white shadow-lg shadow-[#005a41]/20' :
-                                                                lease.status === 'PENDING' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700'
+                                                                    lease.status === 'PENDING' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700'
                                                             )}>
                                                                 {t(`common.${lease.status.toLowerCase()}` as any) || lease.status}
                                                             </Badge>
@@ -653,33 +653,33 @@ export default function AgentDashboardPage() {
                                                         {(() => {
                                                             const startDate = new Date(lease.startDate);
                                                             const endDate = new Date(lease.endDate);
-                                                                    const totalMonths = Math.max(1, differenceInMonths(endDate, startDate));
-                                                                    const currentMonthIndex = differenceInMonths(new Date(), startDate);
-                                                                    const leaseProgressValue = Math.min(100, Math.max(0, (currentMonthIndex / totalMonths) * 100));
+                                                            const totalMonths = Math.max(1, differenceInMonths(endDate, startDate));
+                                                            const currentMonthIndex = differenceInMonths(new Date(), startDate);
+                                                            const leaseProgressValue = Math.min(100, Math.max(0, (currentMonthIndex / totalMonths) * 100));
 
-                                                                    return (
-                                                                        <>
-                                                                            <div className="flex justify-between items-center mb-2">
-                                                                                <span className="text-xs font-bold text-muted-foreground uppercase">{t('agentDashboard.leaseProgress')}</span>
-                                                                                <span className="text-xs text-[#005a41] font-black">
-                                                                                    {Math.max(0, Math.min(currentMonthIndex + 1, totalMonths))} {t('ownerDashboard.of')} {totalMonths} {t('ownerDashboard.months')}
-                                                                                </span>
-                                                                            </div>
-                                                                            <Progress value={leaseProgressValue} className="h-1.5 bg-muted" />
-                                                                        </>
-                                                                    );
-                                                                })()}
-                                                            </div>
-                                                        )}
-                                                    </CardContent>
-                                                </Card>
-                                            );
-                                        })
-                                    ) : (
-                                        <div className="py-20 text-center border-2 border-dashed border-border rounded-2xl">
-                                            <p className="text-muted-foreground font-bold">{t('ownerDashboard.noActiveLeases')}</p>
-                                        </div>
-                                    )}
+                                                            return (
+                                                                <>
+                                                                    <div className="flex justify-between items-center mb-2">
+                                                                        <span className="text-xs font-bold text-muted-foreground uppercase">{t('agentDashboard.leaseProgress')}</span>
+                                                                        <span className="text-xs text-[#005a41] font-black">
+                                                                            {Math.max(0, Math.min(currentMonthIndex + 1, totalMonths))} {t('ownerDashboard.of')} {totalMonths} {t('ownerDashboard.months')}
+                                                                        </span>
+                                                                    </div>
+                                                                    <Progress value={leaseProgressValue} className="h-1.5 bg-muted" />
+                                                                </>
+                                                            );
+                                                        })()}
+                                                    </div>
+                                                )}
+                                            </CardContent>
+                                        </Card>
+                                    );
+                                })
+                            ) : (
+                                <div className="py-20 text-center border-2 border-dashed border-border rounded-2xl">
+                                    <p className="text-muted-foreground font-bold">{t('ownerDashboard.noActiveLeases')}</p>
+                                </div>
+                            )}
                         </div>
                     </TabsContent>
                 </DashboardTabs>

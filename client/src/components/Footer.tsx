@@ -112,13 +112,13 @@ export function Footer() {
                 <Link href="/listings" className="text-sm text-muted-foreground hover:text-primary transition-colors">
                   {t('footer.browseCars')}
                 </Link>
-              </li>       
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="border-t border-border mt-10 pt-8 text-center text-muted-foreground text-sm">
-          <p>&copy; 2026 HomeCar. {t('footer.copyright')}</p>
+          <p>&copy; 2026 DelalaNetwork. {t('footer.copyright')}</p>
         </div>
       </div>
     </footer>

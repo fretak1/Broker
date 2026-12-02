@@ -6,8 +6,8 @@ import { ClientLayout } from "@/components/ClientLayout";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-    title: "HomeCar - Find Your Perfect Home or Car",
-    description: "Advanced AI-powered platform for property and vehicle listings.",
+    title: "DelalaNetwork - Find Your Perfect Home or Car",
+    description: "Ethiopian B2B Broker Networking Platform for real estate and vehicle deals.",
 };
 
 export default function RootLayout({

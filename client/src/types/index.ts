@@ -1,5 +1,5 @@
 /**
- * Central type definitions for the HomeCar client.
+ * Central type definitions for the DelalaNetwork client.
  * All shared interfaces live here. Do NOT add these to store files or mockData.
  */
 

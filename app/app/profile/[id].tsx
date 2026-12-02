@@ -216,7 +216,7 @@ export default function PublicProfileScreen() {
               <View className="bg-[#005a41]/5 border border-[#005a41]/10 rounded-[16px] p-4">
                 <Text className="text-foreground leading-6">
                   {profileUser.aboutMe || profileUser.bio ||
-                    `This ${displayRole.toLowerCase()} hasn't shared their story yet, but they've been a valued member of HomeCar since ${format(new Date(profileUser.createdAt), 'MMMM yyyy')}.`}
+                    `This ${displayRole.toLowerCase()} hasn't shared their story yet, but they've been a valued member of DelalaNetwork since ${format(new Date(profileUser.createdAt), 'MMMM yyyy')}.`}
                 </Text>
               </View>
             </View>

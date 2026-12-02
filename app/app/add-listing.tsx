@@ -785,7 +785,7 @@ export default function AddListingScreen() {
 
     const fileName =
       ownershipDocument.fileName ||
-      getFileNameFromValue(ownershipDocument.uri, 'HomeCar_Document.pdf');
+      getFileNameFromValue(ownershipDocument.uri, 'DelalaNetwork_Document.pdf');
 
     try {
       if (Platform.OS === 'web' && ownershipDocument.file instanceof File) {

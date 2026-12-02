@@ -232,7 +232,7 @@ export const UserProfileDetail: React.FC<UserProfileDetailProps> = ({
                                 </h4>
                                 <div className="p-6 bg-[#005a41]/5 border border-[#005a41]/10 rounded-2xl">
                                     <p className="text-base text-foreground leading-relaxed">
-                                        {user.aboutMe || user.bio || `This ${displayRole.toLowerCase()} hasn't shared their story yet, but they've been a valued member of HomeCar since ${format(new Date(user.createdAt), 'MMMM yyyy')}.`}
+                                        {user.aboutMe || user.bio || `This ${displayRole.toLowerCase()} hasn't shared their story yet, but they've been a valued member of DelalaNetwork since ${format(new Date(user.createdAt), 'MMMM yyyy')}.`}
                                     </p>
                                 </div>
                             </div>

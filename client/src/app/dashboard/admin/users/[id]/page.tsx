@@ -1,6 +1,6 @@
 "use client";
 
-import {  useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { UserProfileDetail } from '@/components/profile/UserProfileDetail';
 import { api, API_ROUTES } from '@/lib/api';
@@ -29,7 +29,7 @@ export default function UserProfilePage() {
                     ...userData,
                     phone: userData.phoneNumber || '+251 911 234 567',
                     location: userData.location || 'Addis Ababa',
-                    bio: (userData as any).bio || `${userData.role} active on HomeCar since ${new Date((userData as any).createdAt).getFullYear()}.`,
+                    bio: (userData as any).bio || `${userData.role} active on DelalaNetwork since ${new Date((userData as any).createdAt).getFullYear()}.`,
                     status: userData.status || 'Active',
                     joinDate: (userData as any).createdAt,
                     stats: {
@@ -69,9 +69,9 @@ export default function UserProfilePage() {
     return (
         <div className="min-h-screen bg-muted/20 p-4 md:p-8">
             <div className="max-w-6xl mx-auto">
-                <UserProfileDetail 
-                    user={user} 
-                    onMessage={handleMessage} 
+                <UserProfileDetail
+                    user={user}
+                    onMessage={handleMessage}
                 />
             </div>
         </div>

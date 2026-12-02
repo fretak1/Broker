@@ -68,7 +68,7 @@ export default function AgreementDetail({ id, role }: AgreementDetailProps) {
 
     const handleDownload = async () => {
         if (!agreementRef.current) return;
-        
+
         setIsDownloading(true);
         try {
             const html2pdf = (await import('html2pdf.js')).default;
@@ -77,9 +77,9 @@ export default function AgreementDetail({ id, role }: AgreementDetailProps) {
                 margin: 0.2,
                 filename: `Lease-Agreement-${lease.id}.pdf`,
                 image: { type: 'jpeg' as const, quality: 0.98 },
-                html2canvas: { 
-                    scale: 2, 
-                    useCORS: true, 
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
                     letterRendering: true,
                     scrollX: 0,
                     scrollY: 0,
@@ -147,17 +147,17 @@ export default function AgreementDetail({ id, role }: AgreementDetailProps) {
                         {/* Watermark/Logo */}
                         <div className="flex flex-col items-center mb-8 text-center">
                             <div className="w-16 h-16 mb-2">
-                                <img src="/e.png" alt="HomeCar Logo" className="w-full h-full object-contain" />
+                                <img src="/e.png" alt="DelalaNetwork Logo" className="w-full h-full object-contain" />
                             </div>
                             <h1 className="text-3xl md:text-4xl font-black text-foreground uppercase tracking-tight mb-2">Lease Agreement</h1>
-                           
+
                         </div>
 
                         {/* Introduction */}
                         <div className="prose prose-sm max-w-none mb-6 text-foreground leading-relaxed text-sm">
                             <p className="font-bold mb-4">THIS LEASE AGREEMENT</p>
                             <p>
-                                Entered into this <span className="font-black underline">{format(new Date(lease.createdAt), 'do')} day of {format(new Date(lease.createdAt), 'MMMM, yyyy')}</span>, 
+                                Entered into this <span className="font-black underline">{format(new Date(lease.createdAt), 'do')} day of {format(new Date(lease.createdAt), 'MMMM, yyyy')}</span>,
                                 by and between the following parties:
                             </p>
                         </div>
@@ -197,9 +197,9 @@ export default function AgreementDetail({ id, role }: AgreementDetailProps) {
                             <section className="space-y-4">
                                 <h3 className="text-xs font-black uppercase tracking-widest text-[#005a41] border-b pb-2">1. The Subject Property</h3>
                                 <div className="flex items-start gap-4 pt-2">
-                                    <img 
-                                        src={lease.property?.images?.[0]?.url || '/placeholder.png'} 
-                                        alt="Property" 
+                                    <img
+                                        src={lease.property?.images?.[0]?.url || '/placeholder.png'}
+                                        alt="Property"
                                         className="w-20 h-20 rounded-xl object-cover shadow-sm border border-border"
                                     />
                                     <div className="space-y-2">
@@ -255,7 +255,7 @@ export default function AgreementDetail({ id, role }: AgreementDetailProps) {
                                 <h3 className="text-xs font-black uppercase tracking-widest text-[#005a41] border-b pb-2">4. Specific Terms & Conditions</h3>
                                 <div className="p-4 bg-[rgba(0,90,65,0.05)] rounded-2xl border border-[rgba(0,90,65,0.1)]">
                                     <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed font-medium">
-                                        {lease.terms || "No custom terms have been added to this agreement. Standard HomeCar rental policies apply regarding property maintenance, utility payments, and conduct."}
+                                        {lease.terms || "No custom terms have been added to this agreement. Standard DelalaNetwork rental policies apply regarding property maintenance, utility payments, and conduct."}
                                     </p>
                                 </div>
                             </section>
@@ -264,9 +264,9 @@ export default function AgreementDetail({ id, role }: AgreementDetailProps) {
 
                         {/* Legal Footer */}
                         <div className="mt-12 pt-6 border-t border-border text-center space-y-4">
-                          
+
                             <div className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">
-                                &copy; {new Date().getFullYear()} HomeCar Property Solutions &bull; Legal Department
+                                &copy; {new Date().getFullYear()} DelalaNetwork Property Solutions &bull; Legal Department
                             </div>
                         </div>
                     </CardContent>

@@ -1,7 +1,7 @@
 export type Language = "en" | "am";
 
 export const DEFAULT_LANGUAGE: Language = "en";
-export const LANGUAGE_STORAGE_KEY = "homecar-language";
+export const LANGUAGE_STORAGE_KEY = "delalanetwork-language";
 
 type TranslationTree = {
   [key: string]: string | TranslationTree;
@@ -10,7 +10,7 @@ type TranslationTree = {
 export const translations: Record<Language, TranslationTree> = {
   en: {
     common: {
-      homecar: "HomeCar",
+      homecar: "DelalaNetwork",
       english: "English",
       amharic: "Amharic",
       language: "Language",
@@ -149,7 +149,7 @@ export const translations: Record<Language, TranslationTree> = {
       },
       login: {
         welcomeBack: "Welcome Back",
-        subtitle: "Sign in to your HomeCar account",
+        subtitle: "Sign in to your DelalaNetwork account",
         badge: "AI-Powered Experience",
         heroTitle: "Find Your Perfect Home or Car",
         heroSubtitle: "Intelligent recommendations tailored just for your lifestyle and preferences.",
@@ -167,7 +167,7 @@ export const translations: Record<Language, TranslationTree> = {
       },
       signup: {
         createAccount: "Create Account",
-        subtitle: "Join our HomeCar community",
+        subtitle: "Join our DelalaNetwork community",
         fullName: "Full Name",
         fullNamePlaceholder: "Enter Your Name",
         email: "Email",
@@ -430,8 +430,8 @@ export const translations: Record<Language, TranslationTree> = {
       },
       profileCompleteness: "Complete Your Profile!",
       profileCompletenessDescCustomer: "Stand out to owners by completing your profile. Missing: ",
-      profileCompletenessDescOwner: "Stand out in the HomeCar marketplace by completing your profile. Missing: ",
-      profileCompletenessDescAgent: "Stand out in the HomeCar marketplace by completing your profile. Missing: ",
+      profileCompletenessDescOwner: "Stand out in the DelalaNetwork marketplace by completing your profile. Missing: ",
+      profileCompletenessDescAgent: "Stand out in the DelalaNetwork marketplace by completing your profile. Missing: ",
       completeProfileNow: "Complete Profile Now",
       maxPhotosError: "Maximum 2 images allowed.",
       fillAllFields: "Please fill in all required fields.",
@@ -538,7 +538,7 @@ export const translations: Record<Language, TranslationTree> = {
         settlementType: "Settlement Type",
         directDeposit: "Direct Deposit",
         setupPayout: "Setup Payout Method",
-        setupPayoutDesc: "Link your bank account to start receiving direct payments from HomeCar.",
+        setupPayoutDesc: "Link your bank account to start receiving direct payments from DelalaNetwork.",
         selectBank: "Select Bank",
         chooseBank: "Choose a bank...",
         accountHolderName: "Account Holder Name",
@@ -866,7 +866,7 @@ export const translations: Record<Language, TranslationTree> = {
     },
     listings: {
       browseListings: "Browse Listings",
-      heroSubtitle: "Find your dream home or vehicle in Ethiopia with HomeCar.",
+      heroSubtitle: "Find your dream home or vehicle in Ethiopia with DelalaNetwork.",
       homes: "Homes",
       cars: "Cars",
       location: "Location",
@@ -1032,7 +1032,7 @@ export const translations: Record<Language, TranslationTree> = {
       viewReceipt: "View Receipt",
       activeTenant: "Active Tenant",
       primaryContact: "Primary contact for this property",
-      certifiedTenant: "Certified HomeCar Tenant",
+      certifiedTenant: "Certified DelalaNetwork Tenant",
       messageTenant: "Message Tenant",
       viewProfile: "View Tenant Profile",
       createNewLease: "Create New Lease",
@@ -1041,7 +1041,7 @@ export const translations: Record<Language, TranslationTree> = {
   },
   am: {
     common: {
-      homecar: "HomeCar",
+      homecar: "DelalaNetwork",
       english: "English",
       amharic: "አማርኛ",
       language: "ቋንቋ",
@@ -1180,7 +1180,7 @@ export const translations: Record<Language, TranslationTree> = {
       },
       login: {
         welcomeBack: "እንኳን ደህና መጡ",
-        subtitle: "ወደ HomeCar መለያዎ ይግቡ",
+        subtitle: "ወደ DelalaNetwork መለያዎ ይግቡ",
         badge: "በAI የተጎለበተ ተሞክሮ",
         heroTitle: "ተስማሚ ቤትዎን ወይም መኪናዎን ያግኙ",
         heroSubtitle: "ለእርስዎ የአኗኗር ዘይቤ እና ምርጫ የተስማሙ ብልህ ምክሮች።",
@@ -1198,7 +1198,7 @@ export const translations: Record<Language, TranslationTree> = {
       },
       signup: {
         createAccount: "መለያ ይፍጠሩ",
-        subtitle: "የHomeCar ማህበረሰብን ይቀላቀሉ",
+        subtitle: "የDelalaNetwork ማህበረሰብን ይቀላቀሉ",
         fullName: "ሙሉ ስም",
         fullNamePlaceholder: "ስምዎን ያስገቡ",
         email: "ኢሜይል",
@@ -1362,8 +1362,8 @@ export const translations: Record<Language, TranslationTree> = {
       paymentInitializationFailed: "ክፍያ መጀመር አልተሳካም።",
       profileCompleteness: "መገለጫዎን ያጠናቅቁ!",
       profileCompletenessDescCustomer: "መገለጫዎን በማጠናቀቅ ለባለቤቶች ጎልተው ይታዩ። የጎደሉ፡ ",
-      profileCompletenessDescOwner: "መገለጫዎን በማጠናቀቅ በHomeCar የገበያ ቦታ ላይ ጎልተው ይታዩ። የጎደሉ፡ ",
-      profileCompletenessDescAgent: "መገለጫዎን በማጠናቀቅ በHomeCar የገበያ ቦታ ላይ ጎልተው ይታዩ። የጎደሉ፡ ",
+      profileCompletenessDescOwner: "መገለጫዎን በማጠናቀቅ በDelalaNetwork የገበያ ቦታ ላይ ጎልተው ይታዩ። የጎደሉ፡ ",
+      profileCompletenessDescAgent: "መገለጫዎን በማጠናቀቅ በDelalaNetwork የገበያ ቦታ ላይ ጎልተው ይታዩ። የጎደሉ፡ ",
       completeProfileNow: "መገለጫውን አሁን ያጠናቅቁ",
       maxPhotosError: "ቢበዛ 2 ምስሎች ይፈቀዳሉ።",
       fillAllFields: "እባክዎን ሁሉንም አስፈላጊ ቦታዎች ይሙሉ",
@@ -1569,7 +1569,7 @@ export const translations: Record<Language, TranslationTree> = {
         settlementType: "የአከፋፈል አይነት",
         directDeposit: "ቀጥታ ተቀማጭ",
         setupPayout: "የክፍያ ዘዴን ያዘጋጁ",
-        setupPayoutDesc: "ከHomeCar ቀጥታ ክፍያዎችን ለመቀበል የባንክ መለያዎን ያገናኙ።",
+        setupPayoutDesc: "ከDelalaNetwork ቀጥታ ክፍያዎችን ለመቀበል የባንክ መለያዎን ያገናኙ።",
         selectBank: "ባንክ ይምረጡ",
         chooseBank: "ባንክ ይምረጡ...",
         accountHolderName: "የመለያ ባለቤት ስም",
@@ -1897,7 +1897,7 @@ export const translations: Record<Language, TranslationTree> = {
     },
     listings: {
       browseListings: "ዝርዝሮችን ያስሱ",
-      heroSubtitle: "በHomeCar ኢትዮጵያ ውስጥ የህልምዎን ቤት ወይም መኪና ያግኙ።",
+      heroSubtitle: "በDelalaNetwork ኢትዮጵያ ውስጥ የህልምዎን ቤት ወይም መኪና ያግኙ።",
       homes: "ቤቶች",
       cars: "መኪናዎች",
       location: "አካባቢ",
@@ -2063,7 +2063,7 @@ export const translations: Record<Language, TranslationTree> = {
       viewReceipt: "ደረሰኝ ይመልከቱ",
       activeTenant: "ንቁ ተከራይ",
       primaryContact: "ለዚህ ንብረት ዋና ተጠሪ",
-      certifiedTenant: "የተረጋገጠ የHomeCar ተከራይ",
+      certifiedTenant: "የተረጋገጠ የDelalaNetwork ተከራይ",
       messageTenant: "ለተከራዩ መልዕክት ላክ",
       viewProfile: "የተከራዩን ፕሮፋይል ይመልከቱ",
       createNewLease: "አዲስ ኪራይ ፍጠር",
