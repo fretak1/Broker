@@ -49,10 +49,10 @@ async function main() {
 
     // 2. Create Base Users
     const passwordHash = await bcrypt.hash('password123', 10);
-    const admin = await prisma.user.create({ data: { name: 'Admin', email: 'admin@homecar.com', passwordHash, role: Role.ADMIN, verified: true } });
-    const agent = await prisma.user.create({ data: { name: 'Abebe Agent', email: 'agent@homecar.com', passwordHash, role: Role.AGENT, verified: true } });
-    const owner = await prisma.user.create({ data: { name: 'Kassa Owner', email: 'owner@homecar.com', passwordHash, role: Role.OWNER, verified: true } });
-    const customer = await prisma.user.create({ data: { name: 'Sami Customer', email: 'customer@homecar.com', passwordHash, role: Role.CUSTOMER, verified: true } });
+    const admin = await prisma.user.create({ data: { name: 'Admin', email: 'admin@delalanetwork.com', passwordHash, role: Role.ADMIN, verified: true } });
+    const agent = await prisma.user.create({ data: { name: 'Abebe Agent', email: 'agent@delalanetwork.com', passwordHash, role: Role.AGENT, verified: true } });
+    const owner = await prisma.user.create({ data: { name: 'Kassa Owner', email: 'owner@delalanetwork.com', passwordHash, role: Role.OWNER, verified: true } });
+    const customer = await prisma.user.create({ data: { name: 'Sami Customer', email: 'customer@delalanetwork.com', passwordHash, role: Role.CUSTOMER, verified: true } });
 
     // 3. Generate Locations
     console.log('Generating locations...');

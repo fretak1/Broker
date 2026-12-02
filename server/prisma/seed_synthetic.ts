@@ -185,15 +185,15 @@ async function main() {
   // Cleanup
   const tables = ['propertyImage', 'favorite', 'application', 'transaction', 'review', 'maintenanceRequest', 'lease', 'property', 'location'];
   for (const t of tables) {
-      await (prisma as any)[t].deleteMany({}).catch(() => {});
-      console.log(`Cleared ${t} table.`);
+    await (prisma as any)[t].deleteMany({}).catch(() => { });
+    console.log(`Cleared ${t} table.`);
   }
-  
+
   // Ensure Owner
   let owner = await withRetry(() => prisma.user.findFirst({ where: { role: 'OWNER' } }));
   if (!owner) {
     owner = await withRetry(() => prisma.user.create({
-      data: { name: "Synthetic Seeder", email: "seeder@homecar.et", role: Role.OWNER, verified: true }
+      data: { name: "Synthetic Seeder", email: "seeder@delalanetwork.et", role: Role.OWNER, verified: true }
     }));
   }
 
@@ -233,18 +233,18 @@ async function main() {
 
   for (let i = 0; i < tasks.length; i++) {
     const task = tasks[i];
-    
+
     // Determine region based on requirements (600 Addis homes, rest random)
     let regionName: string;
     if (task.type === 'HOME') {
-        if (addisHomesCreated < 600) {
-            regionName = "Addis Ababa";
-            addisHomesCreated++;
-        } else {
-            regionName = getRandomFrom(Object.keys(MARKET_DATA).filter(r => r !== "Addis Ababa"));
-        }
+      if (addisHomesCreated < 600) {
+        regionName = "Addis Ababa";
+        addisHomesCreated++;
+      } else {
+        regionName = getRandomFrom(Object.keys(MARKET_DATA).filter(r => r !== "Addis Ababa"));
+      }
     } else {
-        regionName = getRandomFrom(Object.keys(MARKET_DATA));
+      regionName = getRandomFrom(Object.keys(MARKET_DATA));
     }
 
     const regionData = MARKET_DATA[regionName];
@@ -252,28 +252,28 @@ async function main() {
     const village = getRandomFrom(regionData.villages[subcity]);
 
     const location = await withRetry(() => prisma.location.create({
-      data: { 
-          region: regionName, 
-          city: regionData.city, 
-          subcity, 
-          village, 
-          lat: regionData.lat + (Math.random() - 0.5) * 0.1, 
-          lng: regionData.lng + (Math.random() - 0.5) * 0.1 
+      data: {
+        region: regionName,
+        city: regionData.city,
+        subcity,
+        village,
+        lat: regionData.lat + (Math.random() - 0.5) * 0.1,
+        lng: regionData.lng + (Math.random() - 0.5) * 0.1
       }
     }));
 
     if (task.type === 'HOME') {
       const pType = getRandomFrom(['apartment', 'villa', 'condo', 'studio', 'penthouse']);
       const isRent = Math.random() > 0.5;
-      
+
       let beds = 0;
       let area = 0;
       if (pType === 'studio') {
-          beds = 0;
-          area = getRandom(25, 45);
+        beds = 0;
+        area = getRandom(25, 45);
       } else {
-          beds = getRandom(1, 6);
-          area = beds * 60 + getRandom(20, 100);
+        beds = getRandom(1, 6);
+        area = beds * 60 + getRandom(20, 100);
       }
       const baths = Math.max(1, beds - 1);
       const finalPrice = calculateHousePrice(pType, area, beds, baths, regionData.city, isRent);

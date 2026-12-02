@@ -5,81 +5,242 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
+// -------------------------------------------------------------
+// 1. User & Broker Profile
+// -------------------------------------------------------------
 model User {
   id                  String               @id @default(cuid())
+  phoneNumber         String               @unique // Primary login & contact for Ethiopian brokers (+251...)
   name                String
-  email               String               @unique
+  email               String?              @unique // Optional (many brokers use phone/Telegram)
   emailVerified       Boolean              @default(false)
-  image               String?
-  passwordHash        String?              // Optional for OAuth users
-  verified            Boolean              @default(false)
-  rejectionReason     String?
-  phoneNumber         String?
+  passwordHash        String?              // Hashed password for web/mobile login
+  role                Role                 @default(BROKER) // BROKER, ADMIN
+  
+  // Operating Territory & Focus
+  operatingCity       City                 @default(ADDIS_ABABA) // ADDIS_ABABA, BAHIR_DAR
+  operatingZones      String[]             @default([]) // e.g. ["Bole", "Kazanchis", "CMC"] or ["Kebele 14", "Giorgis"]
+  sectors             Sector[]             @default([]) // [RESIDENTIAL, COMMERCIAL, LAND, VEHICLE]
+  
+  // Trust & Verification
+  trustScore          Int                  @default(50) // Baseline 50, +5 verified lead, -15 fake lead
+  isVerified          Boolean              @default(false) // Verified broker badge
   profileImage        String?
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  role                Role                 @default(CUSTOMER)
   aboutMe             String?
   
+  // Telegram Bot Cross-Platform Integration
+  telegramChatId      String?              @unique // Telegram User/Chat ID for bot sync & notifications
+  telegramUsername    String?
+  
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
   // BetterAuth Relations
   accounts            Account[]
   sessions            Session[]
 
-  // Existing App Relations
-  employmentStatus    String?
-  gender              String?
-  kids                String?
-  marriageStatus      String?
-  verificationPhoto   String?
-  applications        Application[]        @relation("CustomerApplications")
-  managedApplications Application[]        @relation("ManagerApplications")
-  receivedMessages    Chat[]               @relation("ReceivedMessages")
-  sentMessages        Chat[]               @relation("SentMessages")
-  documents           Document[]
-  favorites           Favorite[]
-  leasesAsCustomer    Lease[]              @relation("CustomerLeases")
-  leasesAsOwner       Lease[]              @relation("OwnerLeases")
-  requests            MaintenanceRequest[]
-  listings            Property[]           @relation("ListedBy")
-  ownedProperties     Property[]           @relation("PropertyOwner")
-  chapaSubaccountId   String?
-  payoutBankCode      String?
-  payoutAccountNumber String?
-  payoutAccountName   String?
-  transactionsAsPayer Transaction[]        @relation("PayerTransactions")
-  transactionsAsPayee Transaction[]        @relation("PayeeTransactions")
+  // Platform Relations
+  listings            Listing[]            @relation("BrokerListings")
+  unlockedContacts    ContactUnlock[]      @relation("UnlockedBy")
+  unlockedByOthers    ContactUnlock[]      @relation("TargetBroker")
+  wallet              Wallet?
+  subscriptions       Subscription[]
   notifications       Notification[]
-  reviews             Review[]
-  locationId          String?
-  location            Location?            @relation(fields: [locationId], references: [id])
-  adminVerifications  AdminVerification[]  @relation("AdminVerificationRecords")
+  sentMessages        Chat[]               @relation("SentMessages")
+  receivedMessages    Chat[]               @relation("ReceivedMessages")
 }
 
+// -------------------------------------------------------------
+// 2. B2B Listing ('አለኝ' Supply / 'እፈልጋለሁ' Demand)
+// -------------------------------------------------------------
+model Listing {
+  id                  String               @id @default(cuid())
+  type                ListingType          // SUPPLY ('አለኝ') or DEMAND ('እፈልጋለሁ')
+  category            AssetCategory        // RESIDENTIAL, COMMERCIAL, LAND, VEHICLE
+  dealType            DealType             // FOR_SALE, FOR_RENT
+  
+  title               String               // e.g. "3-Bedroom Apartment in Bole" or "Toyota Vitz 2018"
+  description         String?
+  
+  // Location
+  city                City                 @default(ADDIS_ABABA) // ADDIS_ABABA, BAHIR_DAR
+  subcity             String               // e.g. "Bole", "Yeka", "Kirkos", etc.
+  zone                String?              // Neighborhood e.g. "Atlas", "CMC Michael", "Kebele 14"
+  
+  // Financials & Terms
+  priceMin            Float                // Base / asking price or minimum budget in ETB
+  priceMax            Float?               // Upper budget bound for DEMAND or flexible ceiling for SUPPLY
+  currency            String               @default("ETB")
+  commissionSplit     CommissionSplit      @default(FIFTY_FIFTY) // FIFTY_FIFTY (50/50) or NEGOTIABLE
+  
+  // Specifications (Dynamic based on Category)
+  bedrooms            Int?
+  bathrooms           Int?
+  areaSqM             Float?
+  vehicleMake         String?              // e.g. "Toyota", "Hyundai"
+  vehicleModel        String?              // e.g. "Vitz", "Tucson"
+  vehicleYear         Int?
+  transmission        String?              // "Automatic", "Manual"
+  
+  images              String[]             @default([]) // Array of photo URLs
+  
+  // Status & Freshness
+  status              ListingStatus        @default(ACTIVE) // ACTIVE, MATCHED, CLOSED, EXPIRED
+  viewsCount          Int                  @default(0)
+  unlocksCount        Int                  @default(0)
+  expiresAt           DateTime             // Defaults to createdAt + 14 days
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  // Poster Reference
+  brokerId            String
+  broker              User                 @relation("BrokerListings", fields: [brokerId], references: [id], onDelete: Cascade)
+
+  // Matching & Unlocks
+  supplyMatches       Match[]              @relation("SupplyMatches")
+  demandMatches       Match[]              @relation("DemandMatches")
+  unlocks             ContactUnlock[]
+}
+
+// -------------------------------------------------------------
+// 3. Matchmaking Engine
+// -------------------------------------------------------------
+model Match {
+  id                  String               @id @default(cuid())
+  supplyId            String
+  demandId            String
+  supply              Listing              @relation("SupplyMatches", fields: [supplyId], references: [id], onDelete: Cascade)
+  demand              Listing              @relation("DemandMatches", fields: [demandId], references: [id], onDelete: Cascade)
+  
+  matchScore          Int                  // Confidence score: 0 to 100%
+  status              MatchStatus          @default(ACTIVE) // ACTIVE, VIEWED, CLOSED
+  
+  notifiedSupplyBroker Boolean             @default(false)
+  notifiedDemandBroker Boolean             @default(false)
+  
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@unique([supplyId, demandId])
+}
+
+// -------------------------------------------------------------
+// 4. Contact Privacy & Unlock Record ('ስልክ ቁጥር አግኝ')
+// -------------------------------------------------------------
+model ContactUnlock {
+  id                  String               @id @default(cuid())
+  unlockedById        String               // Broker who tapped "Unlock Contact"
+  unlockedBy          User                 @relation("UnlockedBy", fields: [unlockedById], references: [id], onDelete: Cascade)
+  
+  listingId           String               // The target listing
+  listing             Listing              @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  
+  targetBrokerId      String               // Poster of the listing
+  targetBroker        User                 @relation("TargetBroker", fields: [targetBrokerId], references: [id], onDelete: Cascade)
+  
+  costETB             Float                @default(0) // 0 during free launch, credit amount when paid
+  
+  // Post-Call Feedback & Reputation Verification
+  feedbackRating      FeedbackRating?      // VERIFIED_LEAD, FAKE_OR_STALE, NO_ANSWER
+  feedbackComment     String?
+  feedbackSubmittedAt DateTime?
+  isRefunded          Boolean              @default(false) // Auto-refund if reported fake within 2 hrs
+  
+  createdAt           DateTime             @default(now())
+
+  @@unique([unlockedById, listingId])
+}
+
+// -------------------------------------------------------------
+// 5. Wallet & Financial Ledger
+// -------------------------------------------------------------
+model Wallet {
+  id                  String               @id @default(cuid())
+  userId              String               @unique
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  balance             Float                @default(0) // Balance in ETB
+  freeUnlocksRemaining Int                 @default(5) // Free trial unlocks granted on registration
+  
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  transactions        WalletTransaction[]
+}
+
+model WalletTransaction {
+  id                  String               @id @default(cuid())
+  walletId            String
+  wallet              Wallet               @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  
+  amount              Float                // Positive (credit) or negative (debit)
+  type                WalletTxType         // DEPOSIT, UNLOCK_SPEND, REFUND, ADMIN_ADJUSTMENT
+  reference           String?              // Chapa transaction ref, Unlock ID, etc.
+  description         String
+  
+  createdAt           DateTime             @default(now())
+}
+
+// -------------------------------------------------------------
+// 6. Subscriptions (VIP Unlimited Passes)
+// -------------------------------------------------------------
+model Subscription {
+  id                  String               @id @default(cuid())
+  userId              String
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  plan                SubscriptionPlan     @default(VIP_MONTHLY)
+  startDate           DateTime             @default(now())
+  endDate             DateTime             // 30 days from start
+  isActive            Boolean              @default(true)
+  
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+}
+
+// -------------------------------------------------------------
+// 7. System Configuration (Admin Master Controls)
+// -------------------------------------------------------------
+model SystemConfig {
+  id                  String               @id @default("default")
+  isMonetizationActive Boolean             @default(false) // Master toggle: Free vs Paid mode
+  unlockCostETB       Float                @default(50.0) // Cost per unlock when monetization is active
+  monthlySubCostETB   Float                @default(400.0) // Monthly VIP subscription price
+  freeTrialUnlocks    Int                  @default(5)    // Free unlocks per new broker
+  listingDurationDays Int                  @default(14)   // Auto-expiry lifecycle (14 days)
+  
+  updatedAt           DateTime             @updatedAt
+}
+
+// -------------------------------------------------------------
+// 8. Auth, Chat & Notifications Supporting Models
+// -------------------------------------------------------------
 model Session {
-  id             String   @id
-  expiresAt      DateTime
-  token          String   @unique
-  createdAt      DateTime
-  updatedAt      DateTime
-  ipAddress      String?
-  userAgent      String?
-  userId         String
-  role           String?
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                  String               @id
+  expiresAt           DateTime
+  token               String               @unique
+  createdAt           DateTime
+  updatedAt           DateTime
+  ipAddress           String?
+  userAgent           String?
+  userId              String
+  role                String?
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("session")
 }
 
 model Account {
-  id                    String    @id
+  id                    String             @id
   accountId             String
   providerId            String
   userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -94,283 +255,108 @@ model Account {
 }
 
 model Verification {
-  id         String    @id
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime?
-  updatedAt  DateTime?
+  id                  String               @id
+  identifier          String
+  value               String
+  expiresAt           DateTime
+  createdAt           DateTime?
+  updatedAt           DateTime?
 
   @@map("verification")
 }
 
 model Notification {
-  id        String   @id @default(cuid())
-  userId    String
-  title     String
-  message   String
-  type      String   // MESSAGE, APPLICATION, MAINTENANCE, LEASE
-  read      Boolean  @default(false)
-  link      String?
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model Property {
   id                  String               @id @default(cuid())
+  userId              String
   title               String
-  description         String
-  assetType           AssetType
-  listingType         ListingType[]
-  price               Float
-  status              PropertyStatus       @default(AVAILABLE)
-  propertyType        String?
-  bedrooms            Int?
-  bathrooms           Int?
-  area                Float?
-  amenities           String[]
-  brand               String?
-  model               String?
-  year                Int?
-  fuelType            String?
-  transmission        String?
-  mileage             Int?
+  message             String
+  type                String               // MATCH_FOUND, CONTACT_UNLOCKED, EXPIRATION_WARNING, SYSTEM
+  read                Boolean              @default(false)
+  link                String?
   createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  ownerId             String
-  listedById          String
-  locationId          String?
-  isVerified          Boolean              @default(false)
-  rejectionReason     String?
-  applications        Application[]
-  ownershipDocuments  Document[]           @relation("PropertyDocuments")
-  favoredBy           Favorite[]
-  leases              Lease[]
-  transactions        Transaction[]
-  maintenanceRequests MaintenanceRequest[]
-  listedBy            User                 @relation("ListedBy", fields: [listedById], references: [id])
-  location            Location?            @relation(fields: [locationId], references: [id])
-  owner               User                 @relation("PropertyOwner", fields: [ownerId], references: [id])
-  images              PropertyImage[]
-  reviews             Review[]
-}
-
-model Location {
-  id         String     @id @default(cuid())
-  subcity    String?
-  city       String?
-  region     String?
-  village    String?
-  lat        Float?
-  lng        Float?
-  properties Property[]
-  users      User[]
-}
-
-model Favorite {
-  id         String   @id @default(cuid())
-  userId     String
-  propertyId String
-  createdAt  DateTime @default(now())
-  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, propertyId])
-}
-
-model PropertyImage {
-  id         String   @id @default(cuid())
-  url        String
-  isMain     Boolean  @default(false)
-  propertyId String
-  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-}
-
-model Lease {
-  id               String      @id @default(cuid())
-  startDate        DateTime
-  endDate          DateTime
-  totalPrice       Float
-  recurringAmount  Float?
-  terms            String
-  status           LeaseStatus @default(PENDING)
-  ownerAccepted    Boolean     @default(false)
-  customerAccepted Boolean     @default(false)
-  propertyId       String
-  customerId       String
-  ownerId          String
-  ownerCancelled   Boolean     @default(false)
-  customerCancelled Boolean     @default(false)
-  createdAt        DateTime    @default(now())
-  customer         User        @relation("CustomerLeases", fields: [customerId], references: [id])
-  owner            User        @relation("OwnerLeases", fields: [ownerId], references: [id])
-  property         Property    @relation(fields: [propertyId], references: [id])
-  transactions     Transaction[]
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Chat {
-  id         String   @id @default(cuid())
-  content    String
-  attachment String?
-  read       Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  senderId   String
-  receiverId String
-  receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id])
-  sender     User     @relation("SentMessages", fields: [senderId], references: [id])
+  id                  String               @id @default(cuid())
+  content             String
+  attachment          String?
+  read                Boolean              @default(false)
+  createdAt           DateTime             @default(now())
+  senderId            String
+  receiverId          String
+  receiver            User                 @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  sender              User                 @relation("SentMessages", fields: [senderId], references: [id])
 }
 
-model Application {
-  id         String   @id @default(cuid())
-  status     String   @default("pending")
-  message    String?
-  propertyId String
-  customerId String
-  createdAt  DateTime @default(now())
-  managerId  String
-  customer   User     @relation("CustomerApplications", fields: [customerId], references: [id])
-  manager    User     @relation("ManagerApplications", fields: [managerId], references: [id])
-  property   Property @relation(fields: [propertyId], references: [id])
-}
-
-model Transaction {
-  id              String            @id @default(cuid())
-  amount          Float
-  currency        String            @default("ETB")
-  status          TransactionStatus @default(PENDING)
-  type            TransactionType
-  payerId         String
-  payeeId         String
-  leaseId         String?
-  propertyId      String?
-  chapaReference  String?           @unique
-  payoutRef       String?           @unique
-  metadata        Json?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  
-  payer           User              @relation("PayerTransactions", fields: [payerId], references: [id])
-  payee           User              @relation("PayeeTransactions", fields: [payeeId], references: [id])
-  lease           Lease?            @relation(fields: [leaseId], references: [id])
-  property        Property?         @relation(fields: [propertyId], references: [id])
-}
-
-model MaintenanceRequest {
-  id          String              @id @default(cuid())
-  category    MaintenanceCategory
-  description String
-  status      String              @default("pending")
-  images      String[]
-  propertyId  String
-  customerId  String
-  createdAt   DateTime            @default(now())
-  customer    User                @relation(fields: [customerId], references: [id])
-  property    Property            @relation(fields: [propertyId], references: [id])
-}
-
-model Review {
-  id         String   @id @default(cuid())
-  rating     Int
-  comment    String?
-  reviewerId String
-  propertyId String
-  createdAt  DateTime @default(now())
-  property   Property @relation(fields: [propertyId], references: [id])
-  reviewer   User     @relation(fields: [reviewerId], references: [id])
-}
-
-model Document {
-  id           String    @id @default(cuid())
-  type         String
-  url          String
-  publicId     String?
-  resourceType String?   @default("raw")
-  verified          Boolean   @default(false)
-  userId            String
-  uploadedAt   DateTime  @default(now())
-  propertyId   String?
-  property     Property? @relation("PropertyDocuments", fields: [propertyId], references: [id])
-  user         User      @relation(fields: [userId], references: [id])
-  adminVerifications AdminVerification[] @relation("DocumentVerifications")
-}
-
+// -------------------------------------------------------------
+// Enums
+// -------------------------------------------------------------
 enum Role {
-  CUSTOMER
-  OWNER
-  AGENT
+  BROKER
   ADMIN
 }
 
-enum AssetType {
-  HOME
-  CAR
+enum City {
+  ADDIS_ABABA
+  BAHIR_DAR
 }
 
-enum PropertyStatus {
-  AVAILABLE
-  BOOKED
-  SOLD
-  RENTED
-  UNAVAILABLE
+enum Sector {
+  RESIDENTIAL
+  COMMERCIAL
+  LAND
+  VEHICLE
 }
 
 enum ListingType {
-  RENT
-  LEASE
-  BUY
+  SUPPLY   // 'አለኝ' (I Have)
+  DEMAND   // 'እፈልጋለሁ' (I Need)
+}
+
+enum AssetCategory {
+  RESIDENTIAL
+  COMMERCIAL
+  LAND
+  VEHICLE
+}
+
+enum DealType {
   FOR_SALE
+  FOR_RENT
 }
 
-enum LeaseStatus {
-  PENDING
+enum CommissionSplit {
+  FIFTY_FIFTY  // Standard 50/50 broker split
+  NEGOTIABLE   // Negotiable with colleague
+}
+
+enum ListingStatus {
   ACTIVE
-  COMPLETED
-  TERMINATED
-  CANCELLED
-  CANCELLATION_PENDING
+  MATCHED
+  CLOSED
+  EXPIRED
 }
 
-enum MaintenanceCategory {
-  PLUMBING
-  ELECTRICAL
-  INTERNET
-  DAMAGE
-  CLEANING
-  ENGINE
-  BATTERY
-  TIRE
-  OTHER
+enum MatchStatus {
+  ACTIVE
+  VIEWED
+  CLOSED
 }
 
-enum TransactionStatus {
-  PENDING
-  HELD_BY_ADMIN
-  PAYOUT_APPROVED
-  COMPLETED
-  FAILED
-  CANCELLED
+enum FeedbackRating {
+  VERIFIED_LEAD
+  FAKE_OR_STALE
+  NO_ANSWER
 }
 
-enum TransactionType {
-  RENT
-  LEASE_DEPOSIT
-  BOOKING_FEE
-  FULL_PURCHASE
+enum WalletTxType {
+  DEPOSIT
+  UNLOCK_SPEND
+  REFUND
+  ADMIN_ADJUSTMENT
 }
 
-model AdminVerification {
-  id                String   @id @default(cuid())
-  entityId          String
-  entityType        String   // 'Property', 'Agent'
-  entityName        String?
-  entityEmail       String?
-  status            String   // 'Verified', 'Rejected', 'Pending'
-  adminId           String?
-  reason            String?
-  verificationPhoto String?  // Live reference to selfie URL
-  documentId        String?
-  document          Document? @relation("DocumentVerifications", fields: [documentId], references: [id])
-  createdAt         DateTime @default(now())
-  
-  admin             User?    @relation("AdminVerificationRecords", fields: [adminId], references: [id])
+enum SubscriptionPlan {
+  VIP_MONTHLY
 }

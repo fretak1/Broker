@@ -79,37 +79,31 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // Routes
 import userRoutes from './routes/userRoutes.js';
-import propertyRoutes from './routes/propertyRoutes.js';
-import applicationRoutes from './routes/applicationRoutes.js';
-import leaseRoutes from './routes/leaseRoutes.js';
-import maintenanceRoutes from './routes/maintenanceRoutes.js';
-import transactionRoutes from './routes/transactionRoutes.js';
+import listingRoutes from './routes/listingRoutes.js';
+import matchRoutes from './routes/matchRoutes.js';
+import unlockRoutes from './routes/unlockRoutes.js';
+import walletRoutes from './routes/walletRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
-import favoriteRoutes from './routes/favoriteRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
-import reviewRoutes from './routes/reviewRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import feedbackRoutes from './routes/feedbackRoutes.js';
 
 app.use('/api/user', userRoutes);
-app.use('/api/properties', propertyRoutes);
-app.use('/api/applications', applicationRoutes);
-app.use('/api/leases', leaseRoutes);
-app.use('/api/maintenance', maintenanceRoutes);
-app.use('/api/transactions', transactionRoutes);
+app.use('/api/listings', listingRoutes);
+app.use('/api/matches', matchRoutes);
+app.use('/api/unlocks', unlockRoutes);
+app.use('/api/wallet', walletRoutes);
 app.use('/api/chats', chatRoutes);
-app.use('/api/favorites', favoriteRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/payments', paymentRoutes);
-app.use('/api/reviews', reviewRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/feedback', feedbackRoutes);
 
 app.get('/health', (req: Request, res: Response) => {
-    res.json({ status: 'OK', service: 'HomeCar Backend' });
+    res.json({ status: 'OK', service: 'DelalaNetwork Backend' });
 });
 
 // Global Error Handler

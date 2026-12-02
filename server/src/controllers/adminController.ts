@@ -1,135 +1,127 @@
 import { Request, Response } from 'express';
-import prisma from '../lib/prisma.js';
-import { v2 as cloudinary } from 'cloudinary';
-import axios from 'axios';
+import {
+    getSystemMonetizationConfig,
+    updateSystemMonetizationConfig,
+    adminAdjustWallet,
+    WalletError
+} from '../services/walletService.js';
+import {
+    getAdminMarketplaceMetrics,
+    broadcastAdminAnnouncement,
+    AdminError
+} from '../services/adminMetricsService.js';
 
-export const getVerificationHistory = async (req: any, res: Response) => {
+/**
+ * Get Global Platform Settings (Monetization Toggle & Pricing)
+ * GET /api/admin/settings
+ */
+export const getPlatformSettings = async (req: Request, res: Response) => {
     try {
-        const history = await (prisma as any).adminVerification.findMany({
-            where: {
-                status: {
-                    in: ['Verified', 'Rejected']
-                }
-            },
-            include: {
-                admin: {
-                    select: {
-                        id: true,
-                        name: true
-                    }
-                },
-                document: true
-            },
-            orderBy: {
-                createdAt: 'desc'
-            }
-        });
-        res.json(history);
+        const config = await getSystemMonetizationConfig();
+        return res.status(200).json({ success: true, settings: config });
     } catch (error: any) {
-        console.error('Error fetching verification history:', error);
-        res.status(500).json({ error: 'Internal server error' });
+        console.error('Error fetching platform settings:', error);
+        return res.status(500).json({ error: 'Internal server error fetching platform settings.' });
     }
 };
 
-export const getVerificationLogById = async (req: any, res: Response) => {
+/**
+ * Update Global Platform Settings (Toggle Free Launch vs Paid Mode, Adjust Pricing)
+ * PATCH /api/admin/settings
+ */
+export const updatePlatformSettings = async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
-        const log = await (prisma as any).adminVerification.findUnique({
-            where: { id },
-            include: {
-                admin: {
-                    select: {
-                        id: true,
-                        name: true
-                    }
-                },
-                document: true
-            }
-        }
-        );
+        const {
+            isMonetizationActive,
+            unlockCostETB,
+            monthlySubCostETB,
+            freeTrialUnlocks,
+            listingDurationDays
+        } = req.body;
 
-        if (!log) {
-            return res.status(404).json({ error: 'Verification record not found' });
-        }
+        const settings = await updateSystemMonetizationConfig({
+            isMonetizationActive,
+            unlockCostETB,
+            monthlySubCostETB,
+            freeTrialUnlocks,
+            listingDurationDays
+        });
 
-        res.json(log);
+        return res.status(200).json({
+            success: true,
+            message: 'Platform settings updated successfully.',
+            settings
+        });
     } catch (error: any) {
-        console.error('Error fetching verification record:', error);
-        res.status(500).json({ error: 'Internal server error' });
+        if (error instanceof WalletError) {
+            return res.status(error.statusCode).json({ error: error.message });
+        }
+        console.error('Error updating platform settings:', error);
+        return res.status(500).json({ error: 'Internal server error updating platform settings.' });
     }
 };
 
-export const viewVerificationDocument = async (req: Request, res: Response) => {
+/**
+ * Admin Manual Wallet Adjustment (Promo Credits or Offline Deposit)
+ * POST /api/admin/wallets/:brokerId/adjust
+ */
+export const adjustBrokerWallet = async (req: Request, res: Response) => {
     try {
-        const { logId } = req.params;
-        const user = (req as any).user;
+        const { brokerId } = req.params;
+        const { amountETB, description } = req.body;
 
-        if (user.role?.toUpperCase() !== 'ADMIN') {
-            return res.status(403).json({ message: "Forbidden: Admin access only" });
+        if (!brokerId) {
+            return res.status(400).json({ error: 'brokerId is required.' });
         }
 
-        const log = await (prisma as any).adminVerification.findUnique({
-            where: { id: logId },
-            include: { document: true }
+        const result = await adminAdjustWallet(brokerId, Number(amountETB), description);
+        return res.status(200).json({
+            success: true,
+            message: 'Broker wallet adjusted successfully.',
+            ...result
         });
-
-        if (!log || !log.document) {
-            return res.status(404).json({ message: "Verification record or document not found" });
-        }
-
-        const doc = log.document;
-        const publicId = doc.publicId;
-
-        if (!publicId) {
-            return res.status(400).json({ message: 'Record missing document reference' });
-        }
-
-        // Generate the signature (internal use)
-        const rType = doc.resourceType || 'raw';
-
-        let signedUrl = cloudinary.url(publicId, {
-            sign_url: true,
-            resource_type: rType,
-            type: 'authenticated',
-            secure: true
-        });
-
-        console.log(`[AdminDocProxy] Signature resolved (${rType}). Fetching bytes...`);
-
-        let response;
-        try {
-            response = await axios({
-                method: 'get',
-                url: signedUrl,
-                responseType: 'arraybuffer',
-                timeout: 10000
-            });
-        } catch (fetchError: any) {
-            const otherType = rType === 'raw' ? 'image' : 'raw';
-            console.warn(`[AdminDocProxy] Fetch failed for ${rType}. Retrying as ${otherType}...`);
-
-            signedUrl = cloudinary.url(publicId, {
-                sign_url: true,
-                resource_type: otherType,
-                type: 'authenticated',
-                secure: true
-            });
-
-            response = await axios({
-                method: 'get',
-                url: signedUrl,
-                responseType: 'arraybuffer',
-                timeout: 10000
-            });
-        }
-
-        const contentType = response.headers['content-type'] || 'application/pdf';
-        const buffer = Buffer.from(response.data);
-        const dataUri = `data:${contentType};base64,${buffer.toString('base64')}`;
-
-        return res.status(200).json({ dataUri });
     } catch (error: any) {
-        console.error("[AdminDocProxy] Failure:", error.message);
-        return res.status(500).json({ message: "Error retrieving document" });
+        if (error instanceof WalletError) {
+            return res.status(error.statusCode).json({ error: error.message });
+        }
+        console.error('Error adjusting broker wallet:', error);
+        return res.status(500).json({ error: 'Internal server error adjusting wallet.' });
+    }
+};
+
+/**
+ * Get Marketplace Metrics (Addis Ababa vs Bahir Dar, Matches, Unlocks, Revenue)
+ * GET /api/admin/metrics
+ */
+export const getMarketplaceMetrics = async (req: Request, res: Response) => {
+    try {
+        const metrics = await getAdminMarketplaceMetrics();
+        return res.status(200).json({ success: true, metrics });
+    } catch (error: any) {
+        console.error('Error computing marketplace metrics:', error);
+        return res.status(500).json({ error: 'Internal server error computing marketplace metrics.' });
+    }
+};
+
+/**
+ * Broadcast Platform Announcement by City / Sector
+ * POST /api/admin/broadcast
+ */
+export const broadcastAnnouncement = async (req: Request, res: Response) => {
+    try {
+        const { title, message, city, sector } = req.body;
+        const result = await broadcastAdminAnnouncement({ title, message, city, sector });
+
+        return res.status(200).json({
+            success: true,
+            message: `Announcement sent to ${result.recipientCount} broker(s).`,
+            ...result
+        });
+    } catch (error: any) {
+        if (error instanceof AdminError) {
+            return res.status(error.statusCode).json({ error: error.message });
+        }
+        console.error('Error broadcasting announcement:', error);
+        return res.status(500).json({ error: 'Internal server error broadcasting announcement.' });
     }
 };

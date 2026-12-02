@@ -5,14 +5,14 @@ import 'dotenv/config';
 const prisma = new PrismaClient();
 
 async function main() {
-    const adminEmail = 'admin@homecar.com';
+    const adminEmail = 'admin@delalanetwork.com';
     const adminPassword = 'AdminPassword123!';
 
     console.log('--- Starting Admin Seeding (via Better Auth Library) ---');
 
     // 1. Delete existing user/account to start fresh if needed
-    await prisma.account.deleteMany({ where: { accountId: adminEmail } }).catch(() => {});
-    await prisma.user.deleteMany({ where: { email: adminEmail } }).catch(() => {});
+    await prisma.account.deleteMany({ where: { accountId: adminEmail } }).catch(() => { });
+    await prisma.user.deleteMany({ where: { email: adminEmail } }).catch(() => { });
 
     try {
         // 2. Use Better Auth's own API to create the account
@@ -57,10 +57,10 @@ async function main() {
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+    .catch((e) => {
+        console.error(e);
+        process.exit(1);
+    })
+    .finally(async () => {
+        await prisma.$disconnect();
+    });

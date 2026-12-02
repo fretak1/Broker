@@ -6,11 +6,11 @@ const storage = new CloudinaryStorage({
     cloudinary: cloudinary,
     params: async (req, file) => {
         const isSecureDoc = file.fieldname === 'ownershipDocument' || file.fieldname === 'license';
-        
-        let folder = 'homecar/uploads';
-        if (file.fieldname === 'profileImage') folder = 'homecar/profiles';
-        if (file.fieldname === 'images' || file.fieldname === 'selfie') folder = 'homecar/properties';
-        if (isSecureDoc) folder = 'homecar/documents';
+
+        let folder = 'delalanetwork/uploads';
+        if (file.fieldname === 'profileImage') folder = 'delalanetwork/profiles';
+        if (file.fieldname === 'images' || file.fieldname === 'selfie') folder = 'delalanetwork/properties';
+        if (isSecureDoc) folder = 'delalanetwork/documents';
 
         const originalName = file.originalname ? file.originalname.split('.').slice(0, -1).join('.') : file.fieldname;
         const cleanName = originalName.replace(/[^a-zA-Z0-9_-]/g, '_');

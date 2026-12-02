@@ -1,137 +1,194 @@
 import nodeCron from 'node-cron';
+import axios from 'axios';
 import prisma from '../lib/prisma.js';
-import { sendEmail } from './emailService.js';
+
+const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000;
 
 /**
- * Checks for upcoming lease payments and sends reminders to customers 2 days before the due date.
+ * Automatically marks ACTIVE listings past their 14-day expiresAt timestamp as EXPIRED
+ * and notifies their owners so they can renew if still available.
  */
-export const checkUpcomingPayments = async () => {
-    console.log('Running cron: Upcoming Payment Reminders');
+export async function expireStaleListings() {
+    const now = new Date();
 
-    try {
-        const today = new Date();
-        const reminderDate = new Date();
-        reminderDate.setDate(today.getDate() + 2);
-
-        // Find active leases where the start date day matches the reminder date day
-        const activeLeases = await prisma.lease.findMany({
-            where: {
-                status: 'ACTIVE',
-            },
-            include: {
-                customer: true,
-                property: true
-            }
-        });
-
-        for (const lease of activeLeases) {
-            const dueDateDay = lease.startDate.getDate();
-
-            // Check if reminderDate is the due date day
-            if (reminderDate.getDate() === dueDateDay) {
-                // Check if payment already exists for this period
-                // We'll look for a completed RENT transaction in the last 25 days
-                const recentPayment = await prisma.transaction.findFirst({
-                    where: {
-                        leaseId: lease.id,
-                        type: 'RENT',
-                        status: 'COMPLETED',
-                        createdAt: {
-                            gte: new Date(today.getTime() - 25 * 24 * 60 * 60 * 1000)
-                        }
-                    }
-                });
-
-                if (!recentPayment) {
-                    const subject = `Reminder: Upcoming Payment for ${lease.property.title}`;
-                    const html = `
-                        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-                            <h2 style="color: #065f46;">Payment Reminder</h2>
-                            <p>Hello ${lease.customer.name},</p>
-                            <p>This is a friendly reminder that your monthly rent payment of <strong>${lease.recurringAmount || lease.totalPrice} ETB</strong> for <strong>${lease.property.title}</strong> is due in 2 days on <strong>${reminderDate.toLocaleDateString()}</strong>.</p>
-                            <p>Please ensure your payment is made on time to avoid any late fees or service interruptions.</p>
-                            <div style="margin-top: 30px; padding: 15px; background-color: #f9fafb; border-radius: 8px;">
-                                <p style="margin: 0; font-size: 14px; color: #6b7280;">If you have already made this payment, please disregard this email.</p>
-                            </div>
-                            <p style="margin-top: 20px;">Best regards,<br/>HomeCar Team</p>
-                        </div>
-                    `;
-
-                    await sendEmail(lease.customer.email, subject, html);
-                }
-            }
+    const staleListings = await prisma.listing.findMany({
+        where: {
+            status: 'ACTIVE',
+            expiresAt: { lte: now }
+        },
+        select: {
+            id: true,
+            title: true,
+            brokerId: true
         }
-    } catch (error) {
-        console.error('Error in checkUpcomingPayments cron:', error);
-    }
-};
-
-/**
- * Checks for overdue lease payments and notifies owners.
- */
-export const checkOverduePayments = async () => {
-    console.log('Running cron: Overdue Payment Alerts');
-
-    try {
-        const today = new Date();
-
-        const activeLeases = await prisma.lease.findMany({
-            where: {
-                status: 'ACTIVE',
-            },
-            include: {
-                owner: true,
-                customer: true,
-                property: true
-            }
-        });
-
-        for (const lease of activeLeases) {
-            const dueDateDay = lease.startDate.getDate();
-
-            // If today is after the due date day (e.g. today is 6th, due date was 5th)
-            if (today.getDate() > dueDateDay) {
-                // Check if payment exists for this billing cycle
-                const recentPayment = await prisma.transaction.findFirst({
-                    where: {
-                        leaseId: lease.id,
-                        type: 'RENT',
-                        status: 'COMPLETED',
-                        createdAt: {
-                            gte: new Date(today.getTime() - (today.getDate() - dueDateDay + 1) * 24 * 60 * 60 * 1000)
-                        }
-                    }
-                });
-
-                if (!recentPayment) {
-                    const subject = `Alert: Overdue Payment for ${lease.property.title}`;
-                    const html = `
-                        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-                            <h2 style="color: #ef4444;">Overdue Payment Alert</h2>
-                            <p>Hello ${lease.owner.name},</p>
-                            <p>This is to inform you that the rent payment for your property <strong>${lease.property.title}</strong> by customer <strong>${lease.customer.name}</strong> is currently overdue.</p>
-                            <p>The due date was the <strong>${dueDateDay}th</strong> of this month.</p>
-                            <p>You may want to contact the tenant or check your transaction dashboard for more details.</p>
-                            <p style="margin-top: 20px;">Best regards,<br/>HomeCar Team</p>
-                        </div>
-                    `;
-
-                    await sendEmail(lease.owner.email, subject, html);
-                }
-            }
-        }
-    } catch (error) {
-        console.error('Error in checkOverduePayments cron:', error);
-    }
-};
-
-// Run cron jobs at midnight every day
-export const initCronJobs = () => {
-    // Run at 00:00 every day
-    nodeCron.schedule('0 0 * * *', () => {
-        checkUpcomingPayments();
-        checkOverduePayments();
     });
 
-    console.log('Cron jobs initialized');
+    if (staleListings.length === 0) {
+        return { expiredCount: 0, listingIds: [] as string[] };
+    }
+
+    const ids = staleListings.map(l => l.id);
+
+    await prisma.$transaction([
+        prisma.listing.updateMany({
+            where: { id: { in: ids } },
+            data: { status: 'EXPIRED' }
+        }),
+        prisma.notification.createMany({
+            data: staleListings.map(l => ({
+                userId: l.brokerId,
+                title: '⏰ Listing Expired',
+                message: `Your listing "${l.title}" reached its 14-day lifecycle. Tap Renew to reactivate it for another 14 days.`,
+                type: 'SYSTEM',
+                link: `/listings/${l.id}`
+            }))
+        })
+    ]);
+
+    return { expiredCount: staleListings.length, listingIds: ids };
+}
+
+/**
+ * Finds active listings expiring within 48 hours and sends an EXPIRATION_WARNING
+ * notification once per listing within the 48-hour window.
+ */
+export async function sendExpirationReminders() {
+    const now = new Date();
+    const warningCutoff = new Date(now.getTime() + FORTY_EIGHT_HOURS_MS);
+    const recentWindowStart = new Date(now.getTime() - FORTY_EIGHT_HOURS_MS);
+
+    const expiringSoon = await prisma.listing.findMany({
+        where: {
+            status: 'ACTIVE',
+            expiresAt: {
+                gt: now,
+                lte: warningCutoff
+            }
+        },
+        include: {
+            broker: {
+                select: {
+                    id: true,
+                    name: true,
+                    telegramChatId: true
+                }
+            }
+        }
+    });
+
+    if (expiringSoon.length === 0) {
+        return { remindedCount: 0, listingIds: [] as string[] };
+    }
+
+    const candidateLinks = expiringSoon.map(l => `/listings/${l.id}`);
+
+    // Prevent duplicate hourly reminders for the same listing inside the 48h window
+    const alreadyWarned = await prisma.notification.findMany({
+        where: {
+            type: 'EXPIRATION_WARNING',
+            link: { in: candidateLinks },
+            createdAt: { gte: recentWindowStart }
+        },
+        select: { link: true }
+    });
+
+    const warnedSet = new Set(alreadyWarned.map(n => n.link));
+    const toRemind = expiringSoon.filter(l => !warnedSet.has(`/listings/${l.id}`));
+
+    if (toRemind.length === 0) {
+        return { remindedCount: 0, listingIds: [] as string[] };
+    }
+
+    await prisma.notification.createMany({
+        data: toRemind.map(l => {
+            const hoursLeft = Math.max(1, Math.round((l.expiresAt.getTime() - now.getTime()) / (60 * 60 * 1000)));
+            return {
+                userId: l.brokerId,
+                title: `⏳ Expiring Soon (${hoursLeft}h left): ${l.title}`,
+                message: `Your listing "${l.title}" will expire in ~${hoursLeft} hours. Tap Renew (+14 days) if this deal is still active.`,
+                type: 'EXPIRATION_WARNING',
+                link: `/listings/${l.id}`
+            };
+        })
+    });
+
+    // Optional Telegram webhook push for brokers synced with the bot
+    const telegramWebhookUrl = process.env.TELEGRAM_BOT_WEBHOOK_URL;
+    if (telegramWebhookUrl) {
+        const telegramTargets = toRemind.filter(l => Boolean(l.broker.telegramChatId));
+        if (telegramTargets.length > 0) {
+            await axios.post(
+                telegramWebhookUrl,
+                {
+                    event: 'EXPIRATION_WARNING_BATCH',
+                    listings: telegramTargets.map(l => ({
+                        listingId: l.id,
+                        title: l.title,
+                        expiresAt: l.expiresAt,
+                        telegramChatId: l.broker.telegramChatId
+                    }))
+                },
+                {
+                    timeout: 5000,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Telegram-Bot-Secret': process.env.TELEGRAM_BOT_SECRET || ''
+                    }
+                }
+            ).catch(err => {
+                console.warn('Telegram expiration reminder webhook note:', err.message);
+            });
+        }
+    }
+
+    return {
+        remindedCount: toRemind.length,
+        listingIds: toRemind.map(l => l.id)
+    };
+}
+
+/**
+ * Deactivates VIP Monthly Passes whose 30-day endDate has passed.
+ */
+export async function expireOldVipSubscriptions() {
+    const result = await prisma.subscription.updateMany({
+        where: {
+            isActive: true,
+            endDate: { lte: new Date() }
+        },
+        data: { isActive: false }
+    });
+
+    return { expiredSubscriptions: result.count };
+}
+
+/**
+ * Runs all B2B maintenance sweeps sequentially.
+ */
+export async function runHourlyMaintenanceSweep() {
+    try {
+        const expired = await expireStaleListings();
+        const reminders = await sendExpirationReminders();
+        const subs = await expireOldVipSubscriptions();
+
+        if (expired.expiredCount > 0 || reminders.remindedCount > 0 || subs.expiredSubscriptions > 0) {
+            console.log(
+                `[CronSweep] Expired listings: ${expired.expiredCount}, 48h reminders: ${reminders.remindedCount}, Expired VIPs: ${subs.expiredSubscriptions}`
+            );
+        }
+
+        return { ...expired, ...reminders, ...subs };
+    } catch (error) {
+        console.error('Error in B2B hourly maintenance cron:', error);
+        return null;
+    }
+}
+
+// Schedule automated freshness & subscription sweep every hour
+export const initCronJobs = () => {
+    nodeCron.schedule('0 * * * *', () => {
+        runHourlyMaintenanceSweep();
+    });
+
+    console.log('B2B Cron jobs initialized (hourly freshness & subscription sweep)');
 };

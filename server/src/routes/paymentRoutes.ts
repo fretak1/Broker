@@ -1,22 +1,18 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import {
-    createOwnerSubaccount,
-    initializePayment,
     verifyWebhook,
-    getBanks,
-    verifyPayment
+    verifyPayment,
+    getBanks
 } from '../controllers/paymentController.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticateBroker } from '../middleware/auth.js';
 
 const router = Router();
 
-// Public webhook route (Chapa calls this)
-router.post('/webhook', verifyWebhook);
+// Public webhook route (Chapa calls this with HMAC-SHA256 signature)
+router.post('/webhook', express.json(), verifyWebhook);
 
-// Protected routes
-router.get('/banks', authenticate, getBanks);
-router.get('/verify/:txRef', authenticate, verifyPayment);
-router.post('/subaccount', authenticate, createOwnerSubaccount);
-router.post('/initialize', authenticate, initializePayment);
+// Protected broker routes
+router.get('/verify/:txRef', authenticateBroker, verifyPayment);
+router.get('/banks', authenticateBroker, getBanks);
 
 export default router;

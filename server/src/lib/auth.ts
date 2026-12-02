@@ -8,7 +8,7 @@ import { expo } from "@better-auth/expo";
 const configuredTrustedOrigins = (
     process.env.BETTER_AUTH_TRUSTED_ORIGINS ||
     process.env.CORS_ORIGINS ||
-    "https://home-car-1uua.vercel.app,http://localhost:3000,http://127.0.0.1:3000,http://10.0.2.2:3000,homecar://,exp://"
+    "https://home-car-1uua.vercel.app,http://localhost:3000,http://127.0.0.1:3000,http://10.0.2.2:3000,delalanetwork://,exp://"
 )
     .split(",")
     .map(origin => origin.trim())
@@ -39,25 +39,20 @@ export const auth = betterAuth({
         additionalFields: {
             role: {
                 type: "string",
-                defaultValue: "CUSTOMER",
+                defaultValue: "BROKER",
             },
             phoneNumber: { type: "string" },
-            gender: { type: "string" },
-            marriageStatus: { type: "string" },
-            kids: { type: "string" },
-            employmentStatus: { type: "string" },
+            operatingCity: { type: "string", defaultValue: "ADDIS_ABABA" },
+            trustScore: { type: "number", defaultValue: 50 },
+            isVerified: { type: "boolean", defaultValue: false },
             profileImage: { type: "string" },
-            verified: { type: "boolean", defaultValue: false },
-            verificationPhoto: {
-                type: "string",
-            },
         },
     },
     session: {
         additionalFields: {
             role: {
                 type: "string",
-                defaultValue: "CUSTOMER",
+                defaultValue: "BROKER",
             },
         },
     },
@@ -66,7 +61,7 @@ export const auth = betterAuth({
         return [
             ...configuredTrustedOrigins,
             isAllowedTrustedOrigin(requestOrigin) ? requestOrigin : undefined,
-        ];
+        ].filter((origin): origin is string => Boolean(origin));
     },
     emailAndPassword: {
         enabled: true,

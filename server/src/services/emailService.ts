@@ -14,7 +14,7 @@ export const sendEmail = async (to: string, subject: string, html: string): Prom
         // Send the email using v4 SDK structure
         const response = await client.transactionalEmails.sendTransacEmail({
             sender: {
-                name: "HomeCar",
+                name: "DelalaNetwork",
                 email: process.env.SMTP_USER!,
             },
             to: [{ email: to }],
