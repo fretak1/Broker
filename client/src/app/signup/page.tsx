@@ -1,236 +1,257 @@
-"use client";
+'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'motion/react';
-import { Eye, EyeOff, Check, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { Logo } from '@/components/common/Logo';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import { Logo } from '@/components/common/Logo';
-import { SocialButtons } from '@/components/auth/SocialButtons';
-
-import { useRouter } from 'next/navigation';
-import { useUserStore } from '@/store/useUserStore';
-import { toast } from 'sonner';
 import { useTranslation } from '@/contexts/LanguageContext';
+import { B2B_CITIES, getSubcitiesForCity } from '@/lib/b2bLocations';
+import { useUserStore } from '@/store/useUserStore';
+import type { City, Sector } from '@/types';
 
-const strongPasswordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,}$/;
+const SECTOR_OPTIONS: Sector[] = ['RESIDENTIAL', 'COMMERCIAL', 'LAND', 'VEHICLE'];
+
+function isValidEthiopianPhone(input: string): boolean {
+  const cleaned = input.trim().replace(/[\s\-().]/g, '');
+  const stripped = cleaned.startsWith('+') ? cleaned.slice(1) : cleaned;
+  return /^(251[79]\d{8}|0[79]\d{8}|[79]\d{8})$/.test(stripped);
+}
 
 export default function SignUpPage() {
-    const router = useRouter();
-    const { t } = useTranslation();
-    const { register, isLoading } = useUserStore();
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        password: '',
-        confirmPassword: '',
-        role: '',
-    });
+  const router = useRouter();
+  const { language, t } = useTranslation();
+  const { registerBroker, isLoading } = useUserStore();
 
-    const handleInputChange = (field: string, value: string | boolean) => {
-        setFormData((prev) => ({ ...prev, [field]: value }));
-    };
+  const [name, setName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [operatingCity, setOperatingCity] = useState<City>('ADDIS_ABABA');
+  const [operatingZones, setOperatingZones] = useState<string[]>([]);
+  const [sectors, setSectors] = useState<Sector[]>(['RESIDENTIAL']);
+  const [password, setPassword] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
+  const subcities = useMemo(() => getSubcitiesForCity(operatingCity), [operatingCity]);
 
-        const isPasswordStrong = strongPasswordRegex.test(formData.password);
-        if (!isPasswordStrong) return;
+  const handleCityChange = (nextCity: City) => {
+    setOperatingCity(nextCity);
+    setOperatingZones([]);
+  };
 
-        if (formData.password !== formData.confirmPassword) {
-            return toast.error(t('auth.signup.passwordsDoNotMatch'));
-        }
-
-        try {
-            const { confirmPassword, ...registerData } = formData;
-            await register(registerData);
-            toast.success(t('auth.signup.accountCreated'));
-            router.push(`/verify-email?email=${encodeURIComponent(formData.email)}`);
-        } catch (error: any) {
-            const message = error.message || t('auth.signup.registrationFailed');
-            if (message.toLowerCase().includes('already') || message.toLowerCase().includes('exists')) {
-                toast.error(t('auth.signup.emailExists'));
-            } else {
-                toast.error(message);
-            }
-        }
-    };
-
-
-
-    return (
-        <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className="min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20 flex items-center justify-center p-4 overflow-x-hidden"
-        >
-            <div className="w-full max-w-lg">
-                {/* Sign Up Form Card */}
-                <div className="bg-card rounded-3xl shadow-2xl border border-border flex flex-col justify-center p-6 sm:p-8 space-y-4">
-                    {/* Logo and Title */}
-                    <div className="text-center space-y-2">
-                        <div className="flex items-center justify-center mb-6">
-                            <Link href="/" className="transition-transform hover:scale-105 active:scale-95">
-                                <Logo className="h-12 w-auto" />
-                            </Link>
-                        </div>
-                        <div className="space-y-1">
-                            <h1 className="text-2xl font-bold text-foreground tracking-tight">
-                                {t('auth.signup.createAccount')}
-                            </h1>
-                            <p className="text-muted-foreground text-[11px] font-bold tracking-widest">
-                                {t('auth.signup.subtitle')}
-                            </p>
-                        </div>
-                    </div>
-
-
-                    {/* Sign Up Form */}
-                    <form className="space-y-3" onSubmit={handleSubmit}>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div className="space-y-1">
-                                <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('auth.signup.fullName')}</Label>
-                                <Input
-                                    id="name"
-                                    type="text"
-                                    placeholder={t('auth.signup.fullNamePlaceholder')}
-                                    value={formData.name}
-                                    onChange={(e) => handleInputChange('name', e.target.value)}
-                                    className="h-10 rounded-xl border-border bg-muted/20 focus:bg-background transition-all text-sm"
-                                    required
-                                />
-                            </div>
-
-                            <div className="space-y-1">
-                                <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('auth.signup.email')}</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    placeholder={t('auth.signup.emailPlaceholder')}
-                                    value={formData.email}
-                                    onChange={(e) => handleInputChange('email', e.target.value)}
-                                    className="h-10 rounded-xl border-border bg-muted/20 focus:bg-background transition-all text-sm"
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div className="space-y-1">
-                                <Label htmlFor="password" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('auth.signup.password')}</Label>
-                                <div className="relative">
-                                    <Input
-                                        id="password"
-                                        type={showPassword ? 'text' : 'password'}
-                                        placeholder={t('auth.signup.passwordPlaceholder')}
-                                        value={formData.password}
-                                        onChange={(e) => handleInputChange('password', e.target.value)}
-                                        className="h-10 rounded-xl border-border bg-muted/20 focus:bg-background transition-all pr-10 text-sm"
-                                        required
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
-                                    >
-                                        {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="space-y-1">
-                                <Label htmlFor="confirmPassword" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('auth.signup.confirm')}</Label>
-                                <div className="relative">
-                                    <Input
-                                        id="confirmPassword"
-                                        type={showConfirmPassword ? 'text' : 'password'}
-                                        placeholder={t('auth.signup.confirmPlaceholder')}
-                                        value={formData.confirmPassword}
-                                        onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                                        className="h-10 rounded-xl border-border bg-muted/20 focus:bg-background transition-all pr-10 text-sm"
-                                        required
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
-                                    >
-                                        {showConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Password Strength Row (Full Width) */}
-                        {formData.password && (
-                            <div className="flex flex-wrap gap-x-3 gap-y-1 mb-3 ml-1">
-                                {[
-                                    { label: t('auth.signup.passwordRequirements.characters'), met: formData.password.length >= 8 },
-                                    { label: t('auth.signup.passwordRequirements.uppercase'), met: /[A-Z]/.test(formData.password) },
-                                    { label: t('auth.signup.passwordRequirements.number'), met: /\d/.test(formData.password) },
-                                    { label: t('auth.signup.passwordRequirements.special'), met: /[^a-zA-Z0-9]/.test(formData.password) },
-                                ].map((req, i) => (
-                                    <div key={i} className="flex items-center space-x-1 transition-all duration-300">
-                                        {req.met ? (
-                                            <Check className="w-2.5 h-2.5 text-emerald-500 transition-colors" />
-                                        ) : (
-                                            <X className="w-2.5 h-2.5 text-destructive transition-colors" />
-                                        )}
-                                        <span className={`text-[9px] font-bold uppercase tracking-wider transition-colors ${req.met ? 'text-emerald-500' : 'text-destructive/80'}`}>
-                                            {req.label}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        <div className="space-y-1">
-                            <Label htmlFor="role" className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('auth.signup.accountType')}</Label>
-                            <Select value={formData.role} onValueChange={(value) => handleInputChange('role', value)}>
-                                <SelectTrigger className="h-10 rounded-xl border-border bg-muted/20 focus:bg-background transition-all text-sm">
-                                    <SelectValue placeholder={t('auth.signup.accountTypePlaceholder')} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="CUSTOMER">{t('auth.signup.customer')}</SelectItem>
-                                    <SelectItem value="OWNER">{t('auth.signup.owner')}</SelectItem>
-                                    <SelectItem value="AGENT">{t('auth.signup.agent')}</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-
-
-                        <Button
-                            type="submit"
-                            disabled={isLoading || !strongPasswordRegex.test(formData.password) || !formData.role}
-                            className="w-full h-11 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] active:scale-[0.99] disabled:cursor-not-allowed mt-1"
-                        >
-                            {isLoading ? t('auth.signup.creatingAccount') : t('auth.signup.createAccountButton')}
-                        </Button>
-                    </form>
-
-                    {/* Social Sign Up */}
-                    <SocialButtons />
-
-                    <div className="text-center pt-2">
-                        <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest">
-                            {t('auth.signup.alreadyMember')} <Link href="/login" className="text-primary hover:text-primary/80 transition-colors ml-1">{t('auth.signup.logIn')}</Link>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </motion.div>
+  const toggleZone = (zone: string) => {
+    setOperatingZones((prev) =>
+      prev.includes(zone) ? prev.filter((item) => item !== zone) : [...prev, zone]
     );
+  };
+
+  const toggleSector = (sector: Sector) => {
+    setSectors((prev) =>
+      prev.includes(sector) ? prev.filter((item) => item !== sector) : [...prev, sector]
+    );
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+
+    if (name.trim().length < 2) {
+      setFormError(t('auth.fullName'));
+      return;
+    }
+
+    if (!isValidEthiopianPhone(phoneNumber)) {
+      setFormError(t('auth.invalidPhone'));
+      return;
+    }
+
+    if (sectors.length === 0) {
+      setFormError(t('auth.selectSector'));
+      return;
+    }
+
+    if (password.length < 6) {
+      setFormError(t('auth.shortPassword'));
+      return;
+    }
+
+    try {
+      await registerBroker({
+        name: name.trim(),
+        phoneNumber,
+        password,
+        operatingCity,
+        operatingZones,
+        sectors,
+      });
+      toast.success(t('auth.signupSuccess'));
+      router.push('/login');
+    } catch (error: any) {
+      setFormError(error?.message || t('auth.invalidPhone'));
+    }
+  };
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-[520px] flex-col justify-center px-4 py-8">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Logo />
+        <LanguageSwitcher compact />
+      </div>
+
+      <section className="rounded-[8px] border-2 border-buna bg-surface p-6">
+        <h1 className="text-[23px] font-bold text-buna">{t('auth.signupTitle')}</h1>
+        <p className="mt-1 text-[14px] text-buna-muted">{t('auth.signupSubtitle')}</p>
+
+        {formError ? (
+          <div
+            role="alert"
+            className="mt-4 rounded-[8px] border-2 border-chili bg-chalk px-3 py-2.5 text-[14px] font-medium text-chili-ink"
+          >
+            {formError}
+          </div>
+        ) : null}
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="signup-name" className="text-[14px] font-semibold text-buna">
+              {t('auth.fullName')}
+            </Label>
+            <Input
+              id="signup-name"
+              type="text"
+              required
+              minLength={2}
+              placeholder={t('auth.fullNamePlaceholder')}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="signup-phone" className="text-[14px] font-semibold text-buna">
+              {t('auth.phoneLabel')}
+            </Label>
+            <Input
+              id="signup-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              required
+              placeholder={t('auth.phonePlaceholder')}
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              className="tabular-nums"
+            />
+            <p className="text-[13px] text-buna-muted">{t('auth.phoneHint')}</p>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="block text-[14px] font-semibold text-buna">
+              {t('auth.operatingCity')}
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {B2B_CITIES.map((city) => {
+                const active = operatingCity === city.value;
+                return (
+                  <button
+                    key={city.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleCityChange(city.value)}
+                    className={`min-h-[44px] rounded-full border-2 px-4 text-[14px] font-semibold ${
+                      active
+                        ? 'border-buna bg-buna text-white'
+                        : 'border-buna bg-surface text-buna hover:bg-chalk'
+                    }`}
+                  >
+                    {language === 'am' ? city.labelAm : city.labelEn}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="block text-[14px] font-semibold text-buna">
+              {t('auth.operatingZones')}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {subcities.map((zone) => {
+                const active = operatingZones.includes(zone);
+                return (
+                  <button
+                    key={zone}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleZone(zone)}
+                    className={`min-h-[44px] rounded-full border px-3.5 text-[13px] font-semibold ${
+                      active
+                        ? 'border-taxi-blue bg-taxi-blue text-white'
+                        : 'border-edge-subtle bg-surface text-buna hover:border-buna'
+                    }`}
+                  >
+                    {zone}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="block text-[14px] font-semibold text-buna">{t('auth.sectors')}</span>
+            <div className="flex flex-wrap gap-2">
+              {SECTOR_OPTIONS.map((sector) => {
+                const active = sectors.includes(sector);
+                return (
+                  <button
+                    key={sector}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleSector(sector)}
+                    className={`min-h-[44px] rounded-full border px-4 text-[13px] font-semibold ${
+                      active
+                        ? 'border-taxi-blue bg-taxi-blue text-white'
+                        : 'border-buna bg-surface text-buna hover:bg-chalk'
+                    }`}
+                  >
+                    {t(`sectors.${sector}`)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="signup-password" className="text-[14px] font-semibold text-buna">
+              {t('auth.password')}
+            </Label>
+            <Input
+              id="signup-password"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <p className="text-[13px] text-buna-muted">{t('auth.passwordHint')}</p>
+          </div>
+
+          <Button type="submit" disabled={isLoading} className="w-full">
+            {isLoading ? t('auth.creatingAccount') : t('common.createAccount')}
+          </Button>
+        </form>
+
+        <p className="mt-5 text-[14px] text-buna-muted">
+          {t('auth.haveAccount')}{' '}
+          <Link href="/login" className="font-semibold text-taxi-blue-ink underline">
+            {t('common.signIn')}
+          </Link>
+        </p>
+      </section>
+    </main>
+  );
 }

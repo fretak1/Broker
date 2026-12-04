@@ -1,0 +1,28 @@
+/* Typography variables populated by next/font/google in src/app/layout.tsx
+   (Archivo for Latin/numerals, Noto Sans Ethiopic for Amharic Fidel glyphs). */
+
+:root {
+  --font-latin: var(--font-archivo), system-ui, -apple-system, sans-serif;
+  --font-ethiopic: var(--font-noto-ethiopic), var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-archivo), var(--font-noto-ethiopic), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  font-family: var(--font-sans);
+}
+
+/* Amharic steps up +1px across the scale (never < 14px) with looser line height for Fidel density */
+html[lang="am"] {
+  font-family: var(--font-ethiopic);
+  --text-xs: 14px;
+  --text-base: 17px;
+  --text-md: 20px;
+  --text-lg: 24px;
+  --text-xl: 29px;
+  --leading-body: 1.62;
+  --leading-heading: 1.38;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

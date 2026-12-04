@@ -1,44 +1,30 @@
 'use client';
 
-import { createContext, useContext, ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { useUserStore } from '@/store/useUserStore';
-
-type UserRole = 'customer' | 'owner' | 'agent' | 'admin';
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-}
+import type { BrokerUser } from '@/types';
 
 interface AuthContextType {
-  user: User | null;
-  login: (email: string, password: string, role?: UserRole) => void;
-  logout: () => void;
+  user: BrokerUser | null;
+  login: (phoneNumber: string, password: string) => Promise<BrokerUser>;
+  logout: () => Promise<void>;
   isAuthenticated: boolean;
+  isAdmin: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const { currentUser, login: storeLogin, logout: storeLogout } = useUserStore();
-
-  const login = async (email: string, password: string) => {
-    await storeLogin(email, password);
-  };
-
-  const logout = () => {
-    storeLogout();
-  };
+  const { currentUser, loginBroker, logout } = useUserStore();
 
   return (
     <AuthContext.Provider
       value={{
-        user: currentUser as any,
-        login,
+        user: currentUser,
+        login: loginBroker,
         logout,
-        isAuthenticated: !!currentUser,
+        isAuthenticated: Boolean(currentUser),
+        isAdmin: currentUser?.role === 'ADMIN',
       }}
     >
       {children}

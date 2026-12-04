@@ -1,167 +1,121 @@
-"use client";
+'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'motion/react';
-import { Eye, EyeOff } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { Logo } from '@/components/common/Logo';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Logo } from '@/components/common/Logo';
-import { SocialButtons } from '@/components/auth/SocialButtons';
-
-
-import { useRouter } from 'next/navigation';
-import { useUserStore } from '@/store/useUserStore';
-import { toast } from 'sonner';
 import { useTranslation } from '@/contexts/LanguageContext';
+import { useUserStore } from '@/store/useUserStore';
+
+function isValidEthiopianPhone(input: string): boolean {
+  const cleaned = input.trim().replace(/[\s\-().]/g, '');
+  const stripped = cleaned.startsWith('+') ? cleaned.slice(1) : cleaned;
+  return /^(251[79]\d{8}|0[79]\d{8}|[79]\d{8})$/.test(stripped);
+}
 
 export default function LoginPage() {
-    const router = useRouter();
-    const { t } = useTranslation();
-    const [showPassword, setShowPassword] = useState(false);
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const { login, isLoading } = useUserStore();
+  const router = useRouter();
+  const { t } = useTranslation();
+  const { loginBroker, isLoading } = useUserStore();
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        try {
-            await login(email, password);
-            toast.success(t('auth.login.success'));
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [password, setPassword] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
-            // Get the user from store after login
-            const user = useUserStore.getState().currentUser;
-            if (user?.role === 'CUSTOMER') {
-                router.replace('/');
-            } else {
-                router.replace('/dashboard');
-            }
-        } catch (error: any) {
-            console.error('Login error:', error);
-            if (error.message.includes('not verified')) {
-                toast.error(t('auth.login.notVerified'));
-            } else {
-                toast.error(error.message || t('auth.login.failed'));
-            }
-        }
-    };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
 
+    if (!isValidEthiopianPhone(phoneNumber)) {
+      setFormError(t('auth.invalidPhone'));
+      return;
+    }
 
+    if (password.length < 6) {
+      setFormError(t('auth.shortPassword'));
+      return;
+    }
 
+    try {
+      const broker = await loginBroker(phoneNumber, password);
+      toast.success(t('auth.loginSuccess'));
+      router.replace(broker.role === 'ADMIN' ? '/admin' : '/');
+    } catch (error: any) {
+      const msg = error?.message || t('auth.invalidPhone');
+      setFormError(msg);
+    }
+  };
 
+  return (
+    <main className="mx-auto flex min-h-screen max-w-[460px] flex-col justify-center px-4 py-8">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Logo />
+        <LanguageSwitcher compact />
+      </div>
 
+      <section className="rounded-[8px] border-2 border-buna bg-surface p-6">
+        <h1 className="text-[23px] font-bold text-buna">{t('auth.loginTitle')}</h1>
+        <p className="mt-1 text-[14px] text-buna-muted">{t('auth.loginSubtitle')}</p>
 
-    return (
-        <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className="min-h-screen bg-gradient-to-br from-muted/30 via-background to-muted/20 flex items-center justify-center p-4 overflow-x-hidden"
-        >
-            <div className="w-full max-w-md">
-                {/* Login Form Card */}
-                <div className="bg-card rounded-3xl shadow-2xl border border-border flex flex-col justify-center p-6 sm:p-10 space-y-5">
-                    {/* Logo and Title */}
-                    <div className="text-center space-y-3">
+        {formError ? (
+          <div
+            role="alert"
+            className="mt-4 rounded-[8px] border-2 border-chili bg-chalk px-3 py-2.5 text-[14px] font-medium text-chili-ink"
+          >
+            {formError}
+          </div>
+        ) : null}
 
-                        <div className="flex items-center justify-center mb-6">
-                            <Link href="/" className="transition-transform hover:scale-105 active:scale-95">
-                                <Logo className="h-12 w-auto" />
-                            </Link>
-                        </div>
-                        <div className="space-y-1">
-                            <h1 className="text-3xl font-bold text-foreground tracking-tight">
-                                {t('auth.login.welcomeBack')}
-                            </h1>
-                            <p className="text-muted-foreground text-sm font-medium">
-                                {t('auth.login.subtitle')}
-                            </p>
-                        </div>
-                    </div>
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="login-phone" className="text-[14px] font-semibold text-buna">
+              {t('auth.phoneLabel')}
+            </Label>
+            <Input
+              id="login-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              required
+              placeholder={t('auth.phonePlaceholder')}
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              className="tabular-nums"
+            />
+            <p className="text-[13px] text-buna-muted">{t('auth.phoneHint')}</p>
+          </div>
 
+          <div className="space-y-1.5">
+            <Label htmlFor="login-password" className="text-[14px] font-semibold text-buna">
+              {t('auth.password')}
+            </Label>
+            <Input
+              id="login-password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
 
+          <Button type="submit" disabled={isLoading} className="w-full">
+            {isLoading ? t('auth.signingIn') : t('common.signIn')}
+          </Button>
+        </form>
 
-                    {/* Login Form */}
-                    <form className="space-y-4" onSubmit={handleSubmit}>
-                        <div className="space-y-1.5">
-                            <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">{t('auth.login.emailAddress')}</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                placeholder={t('auth.login.emailPlaceholder')}
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="h-11 rounded-xl border-border bg-muted/20 focus:bg-background transition-all"
-                                required
-                            />
-                        </div>
-
-                        <div className="space-y-1.5">
-                            <div className="flex items-center justify-between ml-1">
-                                <Label htmlFor="password" className="text-xs font-bold tracking-wider text-muted-foreground">{t('auth.login.password')}</Label>
-                                <Link
-                                    href="/forgot-password"
-                                    className="text-xs font-bold text-primary hover:text-primary/80 transition-colors"
-                                >
-                                    {t('auth.login.forgot')}
-                                </Link>
-                            </div>
-                            <div className="relative">
-                                <Input
-                                    id="password"
-                                    type={showPassword ? 'text' : 'password'}
-                                    placeholder="••••••••"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className="h-11 rounded-xl border-border bg-muted/20 focus:bg-background transition-all pr-12"
-                                    required
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
-                                >
-                                    {showPassword ? (
-                                        <EyeOff className="w-4 h-4" />
-                                    ) : (
-                                        <Eye className="w-4 h-4" />
-                                    )}
-                                </button>
-                            </div>
-                        </div>
-
-                        <Button
-                            type="submit"
-                            disabled={isLoading}
-                            className="w-full h-11 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-base shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] active:scale-[0.99]"
-                        >
-                            {isLoading ? t('auth.login.signingIn') : t('auth.login.signIn')}
-                        </Button>
-                    </form>
-
-                    {/* Divider */}
-
-
-                    {/* Social Login */}
-                    <SocialButtons />
-
-                    {/* Sign Up Link */}
-                    <div className="text-center">
-                        <p className="text-muted-foreground text-xs font-bold uppercase tracking-wider">
-                            {t('auth.login.newHere')}{' '}
-                            <Link
-                                href="/signup"
-                                className="text-primary hover:text-primary/80 transition-colors ml-1"
-                            >
-                                {t('auth.login.joinNow')}
-                            </Link>
-                        </p>
-                    </div>
-
-
-                </div>
-            </div>
-        </motion.div>
-    );
+        <p className="mt-5 text-[14px] text-buna-muted">
+          {t('auth.noAccount')}{' '}
+          <Link href="/signup" className="font-semibold text-taxi-blue-ink underline">
+            {t('common.createAccount')}
+          </Link>
+        </p>
+      </section>
+    </main>
+  );
 }

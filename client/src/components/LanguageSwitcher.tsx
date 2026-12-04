@@ -1,6 +1,5 @@
 "use client";
 
-import { Languages } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type Language } from "@/lib/i18n";
 import { useTranslation } from "@/contexts/LanguageContext";
@@ -10,9 +9,9 @@ interface LanguageSwitcherProps {
   compact?: boolean;
 }
 
-const languageOptions: Array<{ value: Language; shortLabel: string; labelKey: string }> = [
-  { value: "en", shortLabel: "EN", labelKey: "common.english" },
-  { value: "am", shortLabel: "አማ", labelKey: "common.amharic" },
+const languageOptions: Array<{ value: Language; shortLabel: string; fullLabel: string }> = [
+  { value: "en", shortLabel: "EN", fullLabel: "English" },
+  { value: "am", shortLabel: "አማ", fullLabel: "አማርኛ" },
 ];
 
 export function LanguageSwitcher({ className, compact = false }: LanguageSwitcherProps) {
@@ -20,18 +19,13 @@ export function LanguageSwitcher({ className, compact = false }: LanguageSwitche
 
   return (
     <div
+      role="group"
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg border border-border bg-white/90 p-1 shadow-sm",
-        compact && "rounded-lg",
+        "inline-flex items-center gap-1 rounded-full border border-buna bg-surface p-1",
         className
       )}
       aria-label={t("common.language")}
     >
-      {!compact && (
-        <div className="flex items-center justify-center px-2 text-muted-foreground">
-          <Languages className="h-4 w-4" />
-        </div>
-      )}
       {languageOptions.map((option) => {
         const isActive = language === option.value;
         return (
@@ -40,16 +34,15 @@ export function LanguageSwitcher({ className, compact = false }: LanguageSwitche
             type="button"
             onClick={() => setLanguage(option.value)}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-xs font-bold transition-colors",
-              compact ? "min-w-[42px] px-2.5" : "min-w-[52px]",
+              "min-h-[44px] min-w-[44px] rounded-full px-3 text-[13px] font-semibold transition-colors",
               isActive
-                ? "bg-primary text-white shadow-sm"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                ? "bg-taxi-blue text-white"
+                : "text-buna hover:bg-chalk"
             )}
-            title={t(option.labelKey)}
+            title={option.fullLabel}
             aria-pressed={isActive}
           >
-            {compact ? option.shortLabel : option.labelKey === "common.english" ? "EN" : "አማ"}
+            {compact ? option.shortLabel : option.fullLabel}
           </button>
         );
       })}

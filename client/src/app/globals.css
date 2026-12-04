@@ -3,32 +3,11 @@
 
 @source "../../**/*.{js,ts,jsx,tsx}";
 
-@import "../styles/theme.css";
 @import "../styles/fonts.css";
+@import "../styles/theme.css";
 
 @layer base {
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
-}
-
-/* Explicit AI Link Styling */
-.ai-link {
-  color: #0066ff !important;
-  font-weight: 700 !important;
-  text-decoration: underline !important;
-  cursor: pointer !important;
-  display: inline-block;
-}
-
-.ai-link:hover {
-  color: #0044cc !important;
-  text-decoration: none !important;
-}
-
-.markdown-container a {
-  color: #0066ff !important;
-  font-weight: 700 !important;
-  text-decoration: underline !important;
-  cursor: pointer !important;
 }

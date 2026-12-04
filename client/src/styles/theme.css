@@ -1,84 +1,107 @@
-@custom-variant dark (&:is(.dark *));
-
+/* Light-by-default DelalaNetwork tokens (Chalk ground, Buna ink/edges, flat surfaces) */
 :root {
-  --font-size: 16px;
-  --background: #ffffff;
-  --foreground: #1f2937;
-  --card: #ffffff;
-  --card-foreground: #1f2937;
-  --popover: #ffffff;
-  --popover-foreground: #1f2937;
-  --primary: #065f46;
-  --primary-foreground: #ffffff;
-  --secondary: #1e40af;
-  --secondary-foreground: #ffffff;
-  --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
-  --accent: #0d9488;
-  --accent-foreground: #ffffff;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #e5e7eb;
-  --input: transparent;
-  --input-background: #f9fafb;
-  --switch-background: #d1d5db;
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --ring: #065f46;
-  --chart-1: #065f46;
-  --chart-2: #1e40af;
-  --chart-3: #0d9488;
-  --chart-4: #10b981;
-  --chart-5: #3b82f6;
-  --radius: 0.75rem;
-  --sidebar: #f9fafb;
-  --sidebar-foreground: #1f2937;
-  --sidebar-primary: #065f46;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f3f4f6;
-  --sidebar-accent-foreground: #1f2937;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: #065f46;
+  --chalk: #F3F5F6;
+  --surface: #FFFFFF;
+  --buna: #3B261B;
+  --buna-muted: #5D473C;
+  --edge-subtle: #D6D9DC;
+
+  --taxi-blue: #1B46B8;
+  --taxi-blue-ink: #1B46B8;
+  --adey-yellow: #F2A900;
+  --adey-ink: #3B261B;
+  --eucalyptus: #2A7152;
+  --eucalyptus-ink: #2A7152;
+  --chili: #B5301E;
+  --chili-ink: #B5301E;
+
+  /* Semantic aliases for Tailwind v4 + existing UI primitives */
+  --background: var(--chalk);
+  --foreground: var(--buna);
+  --card: var(--surface);
+  --card-foreground: var(--buna);
+  --popover: var(--surface);
+  --popover-foreground: var(--buna);
+  --primary: var(--taxi-blue);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--buna);
+  --secondary-foreground: #FFFFFF;
+  --muted: var(--chalk);
+  --muted-foreground: var(--buna-muted);
+  --accent: var(--adey-yellow);
+  --accent-foreground: var(--adey-ink);
+  --destructive: var(--chili);
+  --destructive-foreground: #FFFFFF;
+  --border: var(--buna);
+  --input: var(--surface);
+  --input-background: var(--surface);
+  --ring: var(--taxi-blue-ink);
+
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--buna);
+  --sidebar-primary: var(--taxi-blue);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: var(--chalk);
+  --sidebar-accent-foreground: var(--buna);
+  --sidebar-border: var(--buna);
+  --sidebar-ring: var(--taxi-blue-ink);
+
+  /* Radii: 8px cards, full-round chips, 20px sheets */
+  --radius-card: 8px;
+  --radius-chip: 9999px;
+  --radius-sheet: 20px;
+  --radius: 8px;
+
+  /* Type scale: 13 / 16 / 19 / 23 / 28 px (overridden +1px for html[lang="am"]) */
+  --text-xs: 13px;
+  --text-base: 16px;
+  --text-md: 19px;
+  --text-lg: 23px;
+  --text-xl: 28px;
+  --leading-body: 1.48;
+  --leading-heading: 1.25;
 }
 
-.dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #09090b;
-  --card-foreground: #fafafa;
-  --popover: #09090b;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #18181b;
-  --secondary: #27272a;
-  --secondary-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --accent: #27272a;
-  --accent-foreground: #fafafa;
-  --destructive: #7f1d1d;
-  --destructive-foreground: #ef4444;
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #52525b;
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --chart-1: #2563eb;
-  --chart-2: #10b981;
-  --chart-3: #f59e0b;
-  --chart-4: #8b5cf6;
-  --chart-5: #f43f5e;
-  --sidebar: #18181b;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #2563eb;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #27272a;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #27272a;
-  --sidebar-ring: #52525b;
+/* Dark follows the OS (never forced over sunlight-legible default) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --chalk: #171210;
+    --surface: #221B17;
+    --buna: #F3F5F6;
+    --buna-muted: #CFC6C0;
+    --edge-subtle: #4E3A2F;
+
+    --taxi-blue: #1B46B8;
+    --taxi-blue-ink: #7FA4FF;
+    --adey-yellow: #F2A900;
+    --adey-ink: #3B261B;
+    --eucalyptus: #2A7152;
+    --eucalyptus-ink: #68C299;
+    --chili: #B5301E;
+    --chili-ink: #F27B6B;
+
+    --secondary: #3B261B;
+    --secondary-foreground: #F3F5F6;
+    --border: #6C5548;
+    --sidebar-border: #6C5548;
+  }
 }
 
 @theme {
+  --color-chalk: var(--chalk);
+  --color-surface: var(--surface);
+  --color-buna: var(--buna);
+  --color-buna-muted: var(--buna-muted);
+  --color-edge-subtle: var(--edge-subtle);
+  --color-taxi-blue: var(--taxi-blue);
+  --color-taxi-blue-ink: var(--taxi-blue-ink);
+  --color-adey-yellow: var(--adey-yellow);
+  --color-adey-ink: var(--adey-ink);
+  --color-eucalyptus: var(--eucalyptus);
+  --color-eucalyptus-ink: var(--eucalyptus-ink);
+  --color-chili: var(--chili);
+  --color-chili-ink: var(--chili-ink);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -98,17 +121,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
-  --color-switch-background: var(--switch-background);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -117,65 +131,88 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-card: var(--radius-card);
+  --radius-chip: var(--radius-chip);
+  --radius-sheet: var(--radius-sheet);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 20px;
+
+  --text-scale-xs: var(--text-xs);
+  --text-scale-base: var(--text-base);
+  --text-scale-md: var(--text-md);
+  --text-scale-lg: var(--text-lg);
+  --text-scale-xl: var(--text-xl);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--edge-subtle);
+  }
+
+  html {
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+    background-color: var(--background);
+    color: var(--foreground);
   }
 
   body {
-    @apply bg-background text-foreground;
-  }
-
-  /**
-  * Default typography styles for HTML elements (h1-h4, p, label, button, input).
-  * These are in @layer base, so Tailwind utility classes (like text-sm, text-lg) automatically override them.
-  */
-
-  html {
-    font-size: var(--font-size);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+    text-align: left;
   }
 
   h1 {
-    font-size: var(--text-2xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-size: var(--text-xl);
+    line-height: var(--leading-heading);
+    font-weight: 700;
   }
 
   h2 {
-    font-size: var(--text-xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-size: var(--text-lg);
+    line-height: var(--leading-heading);
+    font-weight: 700;
   }
 
   h3 {
-    font-size: var(--text-lg);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+    font-size: var(--text-md);
+    line-height: var(--leading-heading);
+    font-weight: 600;
   }
 
-  h4 {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+  :focus-visible {
+    outline: 2px solid var(--taxi-blue-ink);
+    outline-offset: 2px;
   }
+}
 
-  label {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+/* Single motion moment: Adey Yellow unlock reveal flash (always Buna ink) */
+@keyframes adeyUnlockFlash {
+  0% {
+    background-color: #F2A900;
+    color: #3B261B;
   }
-
-  button {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.5;
+  70% {
+    background-color: #F2A900;
+    color: #3B261B;
   }
+  100% {
+    background-color: var(--surface);
+    color: var(--foreground);
+  }
+}
 
-  input {
-    font-size: var(--text-base);
-    font-weight: var(--font-weight-normal);
-    line-height: 1.5;
+.unlock-reveal-flash {
+  animation: adeyUnlockFlash 900ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unlock-reveal-flash {
+    animation: none;
   }
 }

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_LANGUAGE,
+  LANGUAGE_CHOSEN_KEY,
   LANGUAGE_STORAGE_KEY,
   type Language,
   translate,
@@ -10,49 +11,64 @@ import {
 
 interface LanguageContextValue {
   language: Language;
+  hasChosenLanguage: boolean;
+  isHydrated: boolean;
   setLanguage: (language: Language) => void;
   t: (key: string, variables?: Record<string, string | number>) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
 
-function getPreferredLanguage(): Language {
+function readInitialLanguage(): { language: Language; chosen: boolean } {
   if (typeof window === "undefined") {
-    return DEFAULT_LANGUAGE;
+    return { language: DEFAULT_LANGUAGE, chosen: true };
   }
 
   const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  const chosenFlag = window.localStorage.getItem(LANGUAGE_CHOSEN_KEY);
+
   if (stored === "en" || stored === "am") {
-    return stored;
+    return { language: stored, chosen: true };
   }
 
   const browserLanguage = window.navigator.language.toLowerCase();
-  if (browserLanguage.startsWith("am")) {
-    return "am";
-  }
+  const detected: Language = browserLanguage.startsWith("am") ? "am" : DEFAULT_LANGUAGE;
 
-  return DEFAULT_LANGUAGE;
+  return {
+    language: detected,
+    chosen: chosenFlag === "1",
+  };
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>(DEFAULT_LANGUAGE);
+  const [hasChosenLanguage, setHasChosenLanguage] = useState<boolean>(true);
+  const [isHydrated, setIsHydrated] = useState<boolean>(false);
 
   useEffect(() => {
-    setLanguageState(getPreferredLanguage());
+    const initial = readInitialLanguage();
+    setLanguageState(initial.language);
+    setHasChosenLanguage(initial.chosen);
+    setIsHydrated(true);
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
+    if (typeof window === "undefined" || !isHydrated) {
       return;
     }
 
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
     document.documentElement.lang = language;
     document.documentElement.dir = "ltr";
-  }, [language]);
+  }, [language, isHydrated]);
 
   const setLanguage = useCallback((nextLanguage: Language) => {
     setLanguageState(nextLanguage);
+    setHasChosenLanguage(true);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
+      window.localStorage.setItem(LANGUAGE_CHOSEN_KEY, "1");
+    }
   }, []);
 
   const t = useCallback(
@@ -65,10 +81,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       language,
+      hasChosenLanguage,
+      isHydrated,
       setLanguage,
       t,
     }),
-    [language, setLanguage, t]
+    [language, hasChosenLanguage, isHydrated, setLanguage, t]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

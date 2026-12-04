@@ -1,13 +1,25 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Archivo, Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
 import { ClientLayout } from "@/components/ClientLayout";
 
-const inter = Inter({ subsets: ["latin"] });
+const archivo = Archivo({
+    subsets: ["latin"],
+    weight: "variable",
+    variable: "--font-archivo",
+    display: "swap",
+});
+
+const notoSansEthiopic = Noto_Sans_Ethiopic({
+    subsets: ["ethiopic"],
+    weight: "variable",
+    variable: "--font-noto-ethiopic",
+    display: "swap",
+});
 
 export const metadata: Metadata = {
-    title: "DelalaNetwork - Find Your Perfect Home or Car",
-    description: "Ethiopian B2B Broker Networking Platform for real estate and vehicle deals.",
+    title: "DelalaNetwork — B2B Broker Network",
+    description: "Ethiopian B2B broker-to-broker matchmaking and contact exchange network for Addis Ababa and Bahir Dar.",
 };
 
 export default function RootLayout({
@@ -16,24 +28,8 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" suppressHydrationWarning>
-            <head>
-                <script dangerouslySetInnerHTML={{
-                    __html: `
-                        (function() {
-                            try {
-                                var cookie = document.cookie;
-                                if (cookie && /user-role=(ADMIN|OWNER|AGENT)/i.test(cookie)) {
-                                    if (window.location.pathname === '/' || window.location.pathname === '') {
-                                        window.location.href = '/dashboard';
-                                    }
-                                }
-                            } catch (e) {}
-                        })();
-                    `
-                }} />
-            </head>
-            <body className={inter.className}>
+        <html lang="en" className={`${archivo.variable} ${notoSansEthiopic.variable}`} suppressHydrationWarning>
+            <body>
                 <ClientLayout>
                     {children}
                 </ClientLayout>
