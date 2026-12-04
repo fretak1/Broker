@@ -53,15 +53,9 @@ export function normalizeEthiopianPhone(input?: string | null): string | null {
 }
 
 /**
- * Masks a phone number for public feeds:
- * Example: '+251911223344' -> '+251 91 •••• 44'
+ * Masks a phone number for public feeds using a static placeholder
+ * (never leaks partial digits before contact unlock).
  */
-export function maskPhoneNumber(phone?: string | null): string {
-    if (!phone) return '••••••••••••';
-    const normalized = normalizeEthiopianPhone(phone);
-    if (!normalized || normalized.length < 13) {
-        return '••••••••••••';
-    }
-    // +251 91 •••• 44
-    return `${normalized.slice(0, 4)} ${normalized.slice(4, 6)} •••• ${normalized.slice(-2)}`;
+export function maskPhoneNumber(_phone?: string | null): string {
+    return '••••••••••••';
 }

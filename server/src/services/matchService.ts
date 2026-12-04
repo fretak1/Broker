@@ -20,34 +20,42 @@ export interface ScorableListing {
     vehicleModel?: string | null;
 }
 
+export interface MatchScoreBreakdown {
+    location: number;
+    budget: number;
+    commission: number;
+    total: number;
+}
+
 /**
- * Calculates a match score (0 to 100%) between a Supply ('አለኝ') and a Demand ('እፈልጋለሁ') listing.
+ * Calculates both the per-factor breakdown (Location 40 / Budget 40 / Commission 20)
+ * and the combined match score (0 to 100%) between a Supply and Demand listing.
  */
-export function calculateMatchScore(supply: ScorableListing, demand: ScorableListing): number {
+export function calculateMatchBreakdown(supply: ScorableListing, demand: ScorableListing): MatchScoreBreakdown {
     // 1. Mandatory Gatekeeper Filters (Must be 100% compatible or Score = 0)
     if (supply.type !== 'SUPPLY' || demand.type !== 'DEMAND') {
-        return 0;
+        return { location: 0, budget: 0, commission: 0, total: 0 };
     }
 
     if (supply.category !== demand.category) {
-        return 0; // e.g. Residential cannot match Vehicle
+        return { location: 0, budget: 0, commission: 0, total: 0 }; // e.g. Residential cannot match Vehicle
     }
 
     if (supply.dealType !== demand.dealType) {
-        return 0; // e.g. For Rent cannot match For Sale
+        return { location: 0, budget: 0, commission: 0, total: 0 }; // e.g. For Rent cannot match For Sale
     }
 
     if (supply.city !== demand.city) {
-        return 0; // e.g. Addis Ababa cannot match Bahir Dar
+        return { location: 0, budget: 0, commission: 0, total: 0 }; // e.g. Addis Ababa cannot match Bahir Dar
     }
 
     const now = new Date();
     if (supply.status !== 'ACTIVE' || demand.status !== 'ACTIVE') {
-        return 0;
+        return { location: 0, budget: 0, commission: 0, total: 0 };
     }
 
     if (supply.expiresAt.getTime() <= now.getTime() || demand.expiresAt.getTime() <= now.getTime()) {
-        return 0;
+        return { location: 0, budget: 0, commission: 0, total: 0 };
     }
 
     // 2. Factor 1: Location Proximity (Max 40 points)
@@ -118,8 +126,20 @@ export function calculateMatchScore(supply: ScorableListing, demand: ScorableLis
     }
 
     // 5. Total Combined Score (0 to 100%)
-    const totalScore = locationScore + budgetScore + commissionScore;
-    return Math.min(100, Math.max(0, Math.round(totalScore)));
+    const total = Math.min(100, Math.max(0, Math.round(locationScore + budgetScore + commissionScore)));
+    return {
+        location: locationScore,
+        budget: budgetScore,
+        commission: commissionScore,
+        total
+    };
+}
+
+/**
+ * Calculates a match score (0 to 100%) between a Supply ('አለኝ') and a Demand ('እፈልጋለሁ') listing.
+ */
+export function calculateMatchScore(supply: ScorableListing, demand: ScorableListing): number {
+    return calculateMatchBreakdown(supply, demand).total;
 }
 
 /**

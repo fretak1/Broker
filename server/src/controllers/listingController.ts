@@ -3,6 +3,7 @@ import prisma from '../lib/prisma.js';
 import { AuthRequest } from '../middleware/auth.js';
 import { maskPhoneNumber } from '../utils/phoneUtils.js';
 import { findAndStoreMatchesForListing } from '../services/matchService.js';
+import { getSystemMonetizationConfig } from '../services/walletService.js';
 
 const VALID_TYPES = ['SUPPLY', 'DEMAND'];
 const VALID_CATEGORIES = ['RESIDENTIAL', 'COMMERCIAL', 'LAND', 'VEHICLE'];
@@ -147,19 +148,47 @@ export async function createListing(req: AuthRequest, res: Response) {
             }
         });
 
-        // 4. Trigger automated matchmaking in background
-        findAndStoreMatchesForListing(listing.id).catch(err => {
-            console.error('Match engine background error:', err);
-        });
+        // 4. Run automated matchmaking so Post Step 4 immediately shows matches
+        let matchesCount = 0;
+        try {
+            const matched = await findAndStoreMatchesForListing(listing.id);
+            matchesCount = matched.length;
+        } catch (err) {
+            console.error('Match engine error on createListing:', err);
+        }
 
         return res.status(201).json({
             success: true,
             message: 'Listing posted successfully.',
+            matchesCount,
             listing
         });
     } catch (error: any) {
         console.error('Error creating listing:', error);
         return res.status(500).json({ error: 'Internal server error while creating listing.' });
+    }
+}
+
+/**
+ * Public Marketplace Config (Monetization Mode, Unlock Cost, Listing Duration)
+ * GET /api/listings/config
+ */
+export async function getListingConfig(_req: AuthRequest, res: Response) {
+    try {
+        const config = await getSystemMonetizationConfig();
+        return res.status(200).json({
+            success: true,
+            pricing: {
+                isMonetizationActive: config.isMonetizationActive,
+                unlockCostETB: config.unlockCostETB,
+                monthlySubCostETB: config.monthlySubCostETB,
+                freeTrialUnlocks: config.freeTrialUnlocks,
+                listingDurationDays: config.listingDurationDays
+            }
+        });
+    } catch (error: any) {
+        console.error('Error fetching listing config:', error);
+        return res.status(500).json({ error: 'Internal server error fetching platform config.' });
     }
 }
 
@@ -200,10 +229,11 @@ function sanitizeListingForPublic(listing: any, currentUserId?: string) {
     const rawBroker = listing.broker;
     const sanitizedBroker = {
         id: rawBroker?.id,
-        name: rawBroker?.name,
+        name: hasUnlocked ? rawBroker?.name : null,
         operatingCity: rawBroker?.operatingCity,
         trustScore: rawBroker?.trustScore,
         isVerified: rawBroker?.isVerified,
+        telegramUsername: hasUnlocked ? (rawBroker?.telegramUsername ?? null) : null,
         // STRICT PRIVACY: Unmasked phone ONLY if unlocked or owner
         phoneNumber: hasUnlocked ? rawBroker?.phoneNumber : maskPhoneNumber(rawBroker?.phoneNumber),
         isContactMasked: !hasUnlocked
@@ -295,6 +325,7 @@ export async function getListings(req: AuthRequest, res: Response) {
                             id: true,
                             name: true,
                             phoneNumber: true,
+                            telegramUsername: true,
                             operatingCity: true,
                             trustScore: true,
                             isVerified: true
@@ -348,6 +379,7 @@ export async function getListingById(req: AuthRequest, res: Response) {
                         id: true,
                         name: true,
                         phoneNumber: true,
+                        telegramUsername: true,
                         operatingCity: true,
                         trustScore: true,
                         isVerified: true

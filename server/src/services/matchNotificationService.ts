@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma.js';
 import axios from 'axios';
+import { emitNotification } from '../socket.js';
 
 interface NotifyMatchParams {
     matchId: string;
@@ -32,8 +33,8 @@ export async function notifyMatchCounterparts({ matchId, supplyId, demandId, sco
 
         if (!supply || !demand) return;
 
-        // 1. Create In-App Notification for Supply Broker
-        await prisma.notification.create({
+        // 1. Create In-App Notification for Supply Broker & emit via Socket.IO
+        const supplyNotification = await prisma.notification.create({
             data: {
                 userId: supply.brokerId,
                 title: `🎯 Match Found (${score}%): ${demand.title}`,
@@ -42,9 +43,10 @@ export async function notifyMatchCounterparts({ matchId, supplyId, demandId, sco
                 link: `/matches`
             }
         });
+        emitNotification(supply.brokerId, supplyNotification);
 
-        // 2. Create In-App Notification for Demand Broker
-        await prisma.notification.create({
+        // 2. Create In-App Notification for Demand Broker & emit via Socket.IO
+        const demandNotification = await prisma.notification.create({
             data: {
                 userId: demand.brokerId,
                 title: `🎯 Match Found (${score}%): ${supply.title}`,
@@ -53,6 +55,7 @@ export async function notifyMatchCounterparts({ matchId, supplyId, demandId, sco
                 link: `/matches`
             }
         });
+        emitNotification(demand.brokerId, demandNotification);
 
         // 3. Mark brokers as notified in Match record
         await prisma.match.update({

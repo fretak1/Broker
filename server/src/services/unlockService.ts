@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { emitNotification } from '../socket.js';
 
 export type UnlockPaymentSource =
     | 'FREE_LAUNCH_MODE'
@@ -211,18 +212,20 @@ export async function unlockListingContact(unlockedById: string, listingId: stri
         });
 
         // 8. Notify the listing owner that a colleague unlocked their contact
-        await tx.notification.create({
+        const ownerNotification = await tx.notification.create({
             data: {
                 userId: listing.brokerId,
                 title: '📞 Contact Unlocked',
                 message: `A fellow broker unlocked your contact for "${listing.title}". Expect a call soon!`,
                 type: 'CONTACT_UNLOCKED',
-                link: '/listings/my-listings'
+                link: '/matches'
             }
         });
 
-        return { unlock, costETB, paymentSource };
+        return { unlock, costETB, paymentSource, ownerNotification };
     });
+
+    emitNotification(listing.brokerId, result.ownerNotification);
 
     return {
         alreadyUnlocked: false,

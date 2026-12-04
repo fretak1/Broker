@@ -1,6 +1,9 @@
 import { Server, Socket } from 'socket.io';
 import { Server as HttpServer } from 'http';
+import jwt from 'jsonwebtoken';
 import { auth } from './lib/auth.js';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'delalanetwork_default_secret_key_2026';
 
 
 const allowedOrigins = (process.env.CORS_ORIGINS ||
@@ -41,15 +44,36 @@ export const initSocket = (server: HttpServer) => {
         }
     });
 
-    // Authentication middleware for sockets
+    // Authentication middleware for sockets (JWT Bearer token or BetterAuth cookie)
     io.use(async (socket, next) => {
         try {
+            const rawAuthToken = socket.handshake.auth?.token;
+            const authHeader = socket.request.headers.authorization;
+            const bearerToken =
+                typeof rawAuthToken === 'string' && rawAuthToken.trim()
+                    ? rawAuthToken.replace(/^Bearer\s+/i, '').trim()
+                    : typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+                        ? authHeader.substring(7).trim()
+                        : null;
+
+            if (bearerToken) {
+                try {
+                    const decoded = jwt.verify(bearerToken, JWT_SECRET) as any;
+                    if (decoded?.id) {
+                        (socket as any).userId = decoded.id;
+                        return next();
+                    }
+                } catch {
+                    // Fall through to BetterAuth cookie check if JWT verification fails
+                }
+            }
+
             const session = await auth.api.getSession({
                 headers: socket.request.headers as any
             });
 
             if (!session) {
-                console.error('Socket Auth Failed: No session found for headers');
+                console.error('Socket Auth Failed: No valid JWT or session found');
                 return next(new Error('Authentication error'));
             }
 

@@ -2,6 +2,7 @@ import { Response } from 'express';
 import prisma from '../lib/prisma.js';
 import { AuthRequest } from '../middleware/auth.js';
 import { maskPhoneNumber } from '../utils/phoneUtils.js';
+import { calculateMatchBreakdown } from '../services/matchService.js';
 
 function formatMatchForBroker(match: any, currentBrokerId: string) {
     const isSupplyMine = match.supply.brokerId === currentBrokerId;
@@ -13,9 +14,16 @@ function formatMatchForBroker(match: any, currentBrokerId: string) {
         counterpartListing.unlocks && counterpartListing.unlocks.length > 0
     );
 
+    const breakdown = calculateMatchBreakdown(match.supply, match.demand);
+
     return {
         id: match.id,
         matchScore: match.matchScore,
+        scoreBreakdown: {
+            location: breakdown.location,
+            budget: breakdown.budget,
+            commission: breakdown.commission
+        },
         status: match.status,
         createdAt: match.createdAt,
         myListing: {
@@ -26,8 +34,13 @@ function formatMatchForBroker(match: any, currentBrokerId: string) {
             dealType: myListing.dealType,
             city: myListing.city,
             subcity: myListing.subcity,
+            zone: myListing.zone,
             priceMin: myListing.priceMin,
-            priceMax: myListing.priceMax
+            priceMax: myListing.priceMax,
+            commissionSplit: myListing.commissionSplit,
+            status: myListing.status,
+            createdAt: myListing.createdAt,
+            expiresAt: myListing.expiresAt
         },
         counterpartListing: {
             id: counterpartListing.id,
@@ -43,13 +56,17 @@ function formatMatchForBroker(match: any, currentBrokerId: string) {
             priceMax: counterpartListing.priceMax,
             commissionSplit: counterpartListing.commissionSplit,
             images: counterpartListing.images,
+            status: counterpartListing.status,
+            createdAt: counterpartListing.createdAt,
+            expiresAt: counterpartListing.expiresAt,
             isUnlocked: hasUnlocked,
             broker: {
                 id: counterpartBroker?.id,
-                name: counterpartBroker?.name,
+                name: hasUnlocked ? counterpartBroker?.name : null,
                 operatingCity: counterpartBroker?.operatingCity,
                 trustScore: counterpartBroker?.trustScore,
                 isVerified: counterpartBroker?.isVerified,
+                telegramUsername: hasUnlocked ? (counterpartBroker?.telegramUsername ?? null) : null,
                 phoneNumber: hasUnlocked ? counterpartBroker?.phoneNumber : maskPhoneNumber(counterpartBroker?.phoneNumber),
                 isContactMasked: !hasUnlocked
             }

@@ -2,6 +2,7 @@ import express from 'express';
 import {
     createListing,
     uploadListingImages,
+    getListingConfig,
     getListings,
     getListingById,
     getMyListings,
@@ -15,6 +16,9 @@ import { authenticateBroker, optionalAuthenticate } from '../middleware/auth.js'
 import { upload } from '../middleware/upload.js';
 
 const listingRouter = express.Router();
+
+// 0. Public Marketplace Monetization / Lifecycle Config (must be before /:id)
+listingRouter.get('/config', getListingConfig);
 
 // 1. Broker Private Dashboard (Must be before /:id)
 listingRouter.get('/my-listings', authenticateBroker, getMyListings);
